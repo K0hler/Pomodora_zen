@@ -1,0 +1,77 @@
+import React from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+
+interface StepperProps {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  label: string;
+  formatValue?: (v: number) => string;
+  onChange: (v: number) => void;
+  disabled?: boolean;
+  accentColor?: string;
+}
+
+export default function Stepper({
+  value,
+  min,
+  max,
+  step,
+  label,
+  formatValue,
+  onChange,
+  disabled = false,
+  accentColor = '#6366f1',
+}: StepperProps) {
+  const canDecrease = !disabled && value > min;
+  const canIncrease = !disabled && value < max;
+  const displayValue = formatValue ? formatValue(value) : String(value);
+
+  return (
+    <View className="flex-row items-center justify-between py-3">
+      <Text className="flex-1 text-base text-slate-700 dark:text-slate-300">{label}</Text>
+      <View className="flex-row items-center gap-3">
+        <Pressable
+          onPress={() => canDecrease && onChange(value - step)}
+          accessibilityLabel={`Decrease ${label}`}
+          accessibilityRole="button"
+          disabled={!canDecrease}
+          className="h-9 w-9 items-center justify-center rounded-lg"
+          style={{
+            backgroundColor: canDecrease ? accentColor + '20' : '#e2e8f020',
+          }}
+        >
+          <Ionicons
+            name="remove"
+            size={20}
+            color={canDecrease ? accentColor : '#94a3b8'}
+          />
+        </Pressable>
+        <Text
+          className="w-16 text-center text-base font-semibold text-slate-800 dark:text-slate-200"
+          style={disabled ? { color: '#94a3b8' } : undefined}
+        >
+          {displayValue}
+        </Text>
+        <Pressable
+          onPress={() => canIncrease && onChange(value + step)}
+          accessibilityLabel={`Increase ${label}`}
+          accessibilityRole="button"
+          disabled={!canIncrease}
+          className="h-9 w-9 items-center justify-center rounded-lg"
+          style={{
+            backgroundColor: canIncrease ? accentColor + '20' : '#e2e8f020',
+          }}
+        >
+          <Ionicons
+            name="add"
+            size={20}
+            color={canIncrease ? accentColor : '#94a3b8'}
+          />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

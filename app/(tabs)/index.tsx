@@ -1,0 +1,176 @@
+import React, { useEffect, useRef } from 'react';
+import { View, Text, useColorScheme, Platform, AccessibilityInfo } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+  withRepeat,
+  withSequence,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { useAppStore } from '@/stores/useAppStore';
+import { getModeColor } from '@/constants/colors';
+import { formatTime, formatTimeAccessible } from '@/utils/time';
+import { MODE_LABELS } from '@/types';
+import AnimatedCircle from '@/components/AnimatedCircle';
+import CycleDots from '@/components/CycleDots';
+import TimerControls from '@/components/TimerControls';
+
+export default function TimerScreen() {
+  const timerState = useAppStore((s) => s.timerState);
+  const mode = useAppStore((s) => s.mode);
+  const remaining = useAppStore((s) => s.remaining);
+  const cycleCount = useAppStore((s) => s.cycleCount);
+  const todaySessions = useAppStore((s) => s.todaySessions);
+  const focusDuration = useAppStore((s) => s.focusDuration);
+  const shortBreakDuration = useAppStore((s) => s.shortBreakDuration);
+  const longBreakDuration = useAppStore((s) => s.longBreakDuration);
+  const theme = useAppStore((s) => s.theme);
+
+  const startTimer = useAppStore((s) => s.startTimer);
+  const pauseTimer = useAppStore((s) => s.pauseTimer);
+  const resumeTimer = useAppStore((s) => s.resumeTimer);
+  const resetTimer = useAppStore((s) => s.resetTimer);
+  const skipSession = useAppStore((s) => s.skipSession);
+
+  const systemScheme = useColorScheme();
+  const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+
+  const modeColor = getModeColor(mode);
+  const totalDuration =
+    mode === 'focus'
+      ? focusDuration
+      : mode === 'shortBreak'
+      ? shortBreakDuration
+      : longBreakDuration;
+
+  const progress = totalDuration > 0 ? 1 - remaining / totalDuration : 0;
+  const isTransitioning = timerState === 'transitioning';
+  const isNearEnd = timerState === 'running' && remaining < 30000 && remaining > 0;
+
+  // Pulse animation for near-end
+  const pulseScale = useSharedValue(1);
+
+  useEffect(() => {
+    if (isNearEnd) {
+      pulseScale.value = withRepeat(
+        withSequence(
+          withTiming(1.03, { duration: 500 }),
+          withTiming(1, { duration: 500 })
+        ),
+        -1,
+        true
+      );
+    } else {
+      pulseScale.value = withTiming(1, { duration: 200 });
+    }
+  }, [isNearEnd]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.value }],
+  }));
+
+  // Accessibility: announce time every minute (iOS)
+  const lastAnnouncedMinute = useRef(-1);
+  const prevMode = useRef(mode);
+
+  useEffect(() => {
+    if (timerState !== 'running') {
+      lastAnnouncedMinute.current = -1;
+      return;
+    }
+    const currentMinute = Math.floor(remaining / 60000);
+    if (currentMinute !== lastAnnouncedMinute.current && currentMinute >= 0) {
+      lastAnnouncedMinute.current = currentMinute;
+      if (Platform.OS === 'ios') {
+        AccessibilityInfo.announceForAccessibility(formatTimeAccessible(remaining));
+      }
+    }
+  }, [remaining, timerState]);
+
+  // Announce mode changes
+  useEffect(() => {
+    if (prevMode.current !== mode) {
+      prevMode.current = mode;
+      if (Platform.OS === 'ios') {
+        AccessibilityInfo.announceForAccessibility(`Mode changed to ${MODE_LABELS[mode]}`);
+      }
+    }
+  }, [mode]);
+
+  return (
+    <SafeAreaView
+      className="flex-1 bg-white dark:bg-slate-900"
+      edges={['top']}
+    >
+      <View className="flex-1 items-center justify-between px-6 pb-8 pt-4">
+        {/* Top: sessions count + mode */}
+        <View className="items-center gap-1">
+          <Text className="text-sm text-slate-400 dark:text-slate-500">
+            Sessions: {todaySessions}
+          </Text>
+          <Text
+            className="text-lg font-semibold"
+            style={{ color: modeColor }}
+          >
+            {MODE_LABELS[mode]}
+          </Text>
+        </View>
+
+        {/* Center: circle with time */}
+        <Animated.View style={pulseStyle} className="items-center">
+          <AnimatedCircle
+            progress={progress}
+            size={280}
+            strokeWidth={12}
+            color={modeColor}
+            trackColor={isDark ? '#334155' : '#e2e8f0'}
+          >
+            {isTransitioning ? (
+              <View className="items-center">
+                <Text className="text-lg font-semibold text-slate-600 dark:text-slate-300">
+                  Session Complete
+                </Text>
+                <Text
+                  className="mt-1 text-base"
+                  style={{ color: modeColor }}
+                >
+                  Ready for {MODE_LABELS[mode]}
+                </Text>
+              </View>
+            ) : (
+              <Text
+                className="text-5xl font-light text-slate-800 dark:text-slate-100"
+                accessibilityRole="text"
+                accessibilityLabel={formatTimeAccessible(remaining)}
+                {...(Platform.OS === 'android' ? { accessibilityLiveRegion: 'polite' as const } : {})}
+              >
+                {formatTime(remaining)}
+              </Text>
+            )}
+          </AnimatedCircle>
+
+          {/* Cycle dots */}
+          <View className="mt-6">
+            <CycleDots
+              completed={cycleCount}
+              activeColor={modeColor}
+              inactiveColor={isDark ? '#475569' : '#cbd5e1'}
+            />
+          </View>
+        </Animated.View>
+
+        {/* Bottom: controls */}
+        <TimerControls
+          timerState={timerState}
+          accentColor={modeColor}
+          onStart={startTimer}
+          onPause={pauseTimer}
+          onResume={resumeTimer}
+          onReset={resetTimer}
+          onSkip={skipSession}
+        />
+      </View>
+    </SafeAreaView>
+  );
+}
