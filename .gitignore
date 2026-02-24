@@ -2,6 +2,9 @@
 
 # dependencies
 node_modules/
+_bmad/
+.claude/
+.agent/
 
 # Expo
 .expo/
