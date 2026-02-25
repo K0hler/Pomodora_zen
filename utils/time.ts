@@ -15,6 +15,10 @@ export function formatTimeAccessible(ms: number): string {
   return `${minutes} minute${minutes !== 1 ? 's' : ''} ${seconds} second${seconds !== 1 ? 's' : ''} remaining`;
 }
 
+export function msToSeconds(ms: number): number {
+  return Math.floor(ms / 1000);
+}
+
 export function msToMinutes(ms: number): number {
   return Math.round(ms / 60000);
 }

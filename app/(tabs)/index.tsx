@@ -70,8 +70,11 @@ export default function TimerScreen() {
     transform: [{ scale: pulseScale.value }],
   }));
 
-  // Accessibility: announce time every minute (iOS)
+  // Accessibility: announce time every minute
   const lastAnnouncedMinute = useRef(-1);
+  const isOnMinuteBoundary = timerState === 'running'
+    && remaining > 0
+    && Math.floor(remaining / 60000) !== lastAnnouncedMinute.current;
   const prevMode = useRef(mode);
 
   useEffect(() => {
@@ -143,7 +146,7 @@ export default function TimerScreen() {
                 className="text-5xl font-light text-slate-800 dark:text-slate-100"
                 accessibilityRole="text"
                 accessibilityLabel={formatTimeAccessible(remaining)}
-                {...(Platform.OS === 'android' ? { accessibilityLiveRegion: 'polite' as const } : {})}
+                {...(Platform.OS === 'android' && isOnMinuteBoundary ? { accessibilityLiveRegion: 'polite' as const } : {})}
               >
                 {formatTime(remaining)}
               </Text>

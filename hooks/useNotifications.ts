@@ -24,7 +24,12 @@ export async function requestPermissions(): Promise<boolean> {
   }
 }
 
-export async function scheduleSessionEnd(endTime: number, mode: TimerMode): Promise<void> {
+export async function scheduleSessionEnd(
+  endTime: number,
+  mode: TimerMode,
+  options?: { enabled?: boolean },
+): Promise<void> {
+  if (options?.enabled === false) return;
   try {
     const isBreak = mode !== 'focus';
     const title = isBreak ? 'Break Over!' : 'Focus Complete!';
@@ -49,7 +54,11 @@ export async function cancelScheduled(): Promise<void> {
   }
 }
 
-export async function reschedule(newEndTime: number, mode: TimerMode): Promise<void> {
+export async function reschedule(
+  newEndTime: number,
+  mode: TimerMode,
+  options?: { enabled?: boolean },
+): Promise<void> {
   await cancelScheduled();
-  await scheduleSessionEnd(newEndTime, mode);
+  await scheduleSessionEnd(newEndTime, mode, options);
 }

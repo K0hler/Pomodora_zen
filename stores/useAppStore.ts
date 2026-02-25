@@ -228,6 +228,7 @@ export const useAppStore = create<AppStore>()(
         get().resetDailyIfNeeded();
         const state = get();
         const today = getISODate();
+        const prevLastSessionDate = state.lastSessionDate;
         const newTodaySessions = state.todaySessions + 1;
 
         // Update weeklyStats
@@ -245,8 +246,8 @@ export const useAppStore = create<AppStore>()(
           lastSessionDate: today,
         });
 
-        // Calculate streak after updating
-        get().calculateStreak();
+        // Calculate streak using previous lastSessionDate
+        get().calculateStreak(prevLastSessionDate);
       },
 
       resetDailyIfNeeded: () => {
@@ -269,17 +270,15 @@ export const useAppStore = create<AppStore>()(
         }
       },
 
-      calculateStreak: () => {
+      calculateStreak: (prevLastSessionDate?: string | null) => {
         const s = get();
-        const today = getISODate();
         const yesterday = getYesterdayISO();
+        const prev = prevLastSessionDate ?? s.lastSessionDate;
 
         if (s.todaySessions === 1) {
           // First session of the day
-          if (s.lastSessionDate === yesterday) {
+          if (prev === yesterday) {
             set({ streakDays: s.streakDays + 1 });
-          } else if (s.lastSessionDate === today) {
-            // Already counted today — no-op
           } else {
             set({ streakDays: 1 });
           }

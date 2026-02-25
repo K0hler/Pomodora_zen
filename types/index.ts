@@ -67,7 +67,7 @@ export interface StatsSlice {
 
   incrementSession: () => void;
   resetDailyIfNeeded: () => void;
-  calculateStreak: () => void;
+  calculateStreak: (prevLastSessionDate?: string | null) => void;
 }
 
 export type AppStore = TimerSlice & SettingsSlice & StatsSlice;
