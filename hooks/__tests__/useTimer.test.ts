@@ -1,3 +1,6 @@
+import { renderHook, act } from '@testing-library/react-native';
+import { AppState } from 'react-native';
+import { useTimer } from '../useTimer';
 import { useAppStore } from '@/stores/useAppStore';
 import { DEFAULT_TIMER_STATE, DEFAULT_SETTINGS, DEFAULT_STATS } from '@/types';
 
@@ -116,5 +119,77 @@ describe('Timer engine (store-level behavior)', () => {
     useAppStore.setState({ _hasHydrated: false, timerState: 'idle' });
     useAppStore.getState().recoverFromBackground();
     expect(useAppStore.getState().timerState).toBe('idle');
+  });
+});
+
+describe('useTimer hook', () => {
+  test('starts setInterval when timerState is running', () => {
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    useAppStore.setState({
+      timerState: 'running',
+      endTime: now + 60000,
+      _hasHydrated: true,
+    });
+
+    const { unmount } = renderHook(() => useTimer());
+
+    expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 1000);
+
+    unmount();
+    setIntervalSpy.mockRestore();
+  });
+
+  test('does NOT start setInterval when idle', () => {
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    setIntervalSpy.mockClear();
+
+    useAppStore.setState({ timerState: 'idle', _hasHydrated: true });
+
+    const { unmount } = renderHook(() => useTimer());
+
+    // setInterval should not have been called for the timer
+    // (it may be called by other things, so check it wasn't called with 1000ms)
+    const timerIntervalCalls = setIntervalSpy.mock.calls.filter(
+      ([, ms]) => ms === 1000
+    );
+    expect(timerIntervalCalls).toHaveLength(0);
+
+    unmount();
+    setIntervalSpy.mockRestore();
+  });
+
+  test('clears interval on unmount', () => {
+    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    useAppStore.setState({
+      timerState: 'running',
+      endTime: now + 60000,
+      _hasHydrated: true,
+    });
+
+    const { unmount } = renderHook(() => useTimer());
+    unmount();
+
+    expect(clearIntervalSpy).toHaveBeenCalled();
+    clearIntervalSpy.mockRestore();
+  });
+
+  test('registers AppState listener after hydration', () => {
+    const addEventListenerSpy = jest.spyOn(AppState, 'addEventListener');
+    addEventListenerSpy.mockReturnValue({ remove: jest.fn() } as any);
+
+    useAppStore.setState({ _hasHydrated: true });
+
+    const { unmount } = renderHook(() => useTimer());
+
+    expect(addEventListenerSpy).toHaveBeenCalledWith('change', expect.any(Function));
+
+    unmount();
+    addEventListenerSpy.mockRestore();
   });
 });

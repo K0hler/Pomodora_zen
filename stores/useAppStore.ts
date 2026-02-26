@@ -16,6 +16,24 @@ import {
 } from '@/types';
 import { getISODate, getYesterdayISO, isWithinLast7Days, minutesToMs } from '@/utils/time';
 
+function calculateStreak(
+  get: () => AppStore,
+  set: (partial: Partial<AppStore>) => void,
+  prevLastSessionDate?: string | null,
+): void {
+  const s = get();
+  const yesterday = getYesterdayISO();
+  const prev = prevLastSessionDate ?? s.lastSessionDate;
+
+  if (s.todaySessions === 1) {
+    if (prev === yesterday) {
+      set({ streakDays: s.streakDays + 1 });
+    } else {
+      set({ streakDays: 1 });
+    }
+  }
+}
+
 function getDurationForMode(mode: TimerMode, state: SettingsSlice): number {
   switch (mode) {
     case 'focus': return state.focusDuration;
@@ -247,7 +265,7 @@ export const useAppStore = create<AppStore>()(
         });
 
         // Calculate streak using previous lastSessionDate
-        get().calculateStreak(prevLastSessionDate);
+        calculateStreak(get, set, prevLastSessionDate);
       },
 
       resetDailyIfNeeded: () => {
@@ -270,21 +288,6 @@ export const useAppStore = create<AppStore>()(
         }
       },
 
-      calculateStreak: (prevLastSessionDate?: string | null) => {
-        const s = get();
-        const yesterday = getYesterdayISO();
-        const prev = prevLastSessionDate ?? s.lastSessionDate;
-
-        if (s.todaySessions === 1) {
-          // First session of the day
-          if (prev === yesterday) {
-            set({ streakDays: s.streakDays + 1 });
-          } else {
-            set({ streakDays: 1 });
-          }
-        }
-        // If todaySessions > 1: streak already updated on first session
-      },
     }),
     {
       name: 'pomodora-zen-storage',

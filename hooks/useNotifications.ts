@@ -59,6 +59,7 @@ export async function reschedule(
   mode: TimerMode,
   options?: { enabled?: boolean },
 ): Promise<void> {
+  if (options?.enabled === false) return;
   await cancelScheduled();
   await scheduleSessionEnd(newEndTime, mode, options);
 }

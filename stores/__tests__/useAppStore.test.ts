@@ -182,19 +182,59 @@ describe('Recovery', () => {
 
 describe('Persist / Rehydrate', () => {
   test('persist/rehydrate cycle preserves state', async () => {
-    useAppStore.setState({ todaySessions: 5, streakDays: 3 });
-    const state = useAppStore.getState();
-    expect(state.todaySessions).toBe(5);
-    expect(state.streakDays).toBe(3);
+    jest.useRealTimers();
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+
+    // 1. Manually write persisted state to AsyncStorage (simulates prior session save)
+    const persistedData = JSON.stringify({
+      state: { todaySessions: 5, streakDays: 3, todayDate: new Date().toISOString().slice(0, 10) },
+      version: 0,
+    });
+    await AsyncStorage.setItem('pomodora-zen-storage', persistedData);
+
+    // 2. Verify it's stored
+    const stored = await AsyncStorage.getItem('pomodora-zen-storage');
+    expect(stored).toBeTruthy();
+
+    // 3. Store currently has defaults
+    expect(useAppStore.getState().todaySessions).toBe(0);
+
+    // 4. Rehydrate from AsyncStorage
+    await useAppStore.persist.rehydrate();
+
+    // 5. Verify state was restored
+    expect(useAppStore.getState().todaySessions).toBe(5);
+    expect(useAppStore.getState().streakDays).toBe(3);
+
+    jest.useFakeTimers();
   });
 
-  test('corrupted AsyncStorage falls back to defaults', () => {
-    // Simulate rehydration with error by checking onRehydrateStorage callback
-    // The store should still function with defaults
+  test('corrupted AsyncStorage falls back to defaults', async () => {
+    jest.useRealTimers();
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+
+    // Mock getItem to return malformed JSON
+    const originalGetItem = AsyncStorage.getItem;
+    AsyncStorage.getItem = jest.fn().mockResolvedValue('{{CORRUPTED!!!');
+
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    // Reset store to defaults first
     resetStore();
+
+    // Trigger rehydration with corrupt data
+    await useAppStore.persist.rehydrate();
+
+    // Store should still be functional with defaults
     const state = useAppStore.getState();
     expect(state.timerState).toBe('idle');
     expect(state.focusDuration).toBe(1500000);
+    expect(state._hasHydrated).toBe(true);
+
+    // Restore mocks
+    warnSpy.mockRestore();
+    AsyncStorage.getItem = originalGetItem;
+    jest.useFakeTimers();
   });
 });
 

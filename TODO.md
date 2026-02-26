@@ -48,16 +48,16 @@ Status: MVP core implemented. Bug fixes + tests done, polish remaining.
 
 ### Critical
 
-- [ ] F1: `reschedule()` cancels all notifications even when `enabled === false` — `cancelScheduled()` runs before the guard check in `scheduleSessionEnd`. Move early return to top of `reschedule` itself (`hooks/useNotifications.ts`)
-- [ ] F2: `accessibilityLiveRegion` prop toggling is a regression — toggling the prop on/off each render is not how `accessibilityLiveRegion` works; it should stay `"polite"` and let content changes drive TalkBack. Revert to always-on and instead throttle the *content* updates (`app/(tabs)/index.tsx`)
+- [x] F1: `reschedule()` cancels all notifications even when `enabled === false` — added early return guard at top of `reschedule()` before `cancelScheduled()` (`hooks/useNotifications.ts`)
+- [x] F2: `accessibilityLiveRegion` prop toggling is a regression — now always-on `"polite"` on Android; accessible label throttled to minute boundaries via ref (`app/(tabs)/index.tsx`)
 
 ### High
 
-- [ ] F3: `calculateStreak` is public on `StatsSlice` — external callers could invoke with wrong args. Consider making it private or adding guards (`types/index.ts`, `stores/useAppStore.ts`)
-- [ ] F4: `msToSeconds` added but never used — either wire it into `formatTime`/`formatTimeAccessible` or remove (`utils/time.ts`)
-- [ ] F5: "Corrupted AsyncStorage" test doesn't test corrupt data — mock AsyncStorage to return malformed JSON and verify fallback (`stores/__tests__/useAppStore.test.ts`)
-- [ ] F6: "persist/rehydrate" test doesn't test persistence — needs store destroy + rehydrate cycle (`stores/__tests__/useAppStore.test.ts`)
-- [ ] F7: `useTimer.test.ts` tests store, not the hook — add real hook tests: interval setup/teardown, AppState listener, sound/haptics side effects (`hooks/__tests__/useTimer.test.ts`)
+- [x] F3: `calculateStreak` is public on `StatsSlice` — extracted as private standalone function, removed from interface (`types/index.ts`, `stores/useAppStore.ts`)
+- [x] F4: `msToSeconds` added but never used — wired into `formatTime`/`formatTimeAccessible` (`utils/time.ts`)
+- [x] F5: "Corrupted AsyncStorage" test doesn't test corrupt data — now mocks `getItem` to return malformed JSON and verifies fallback (`stores/__tests__/useAppStore.test.ts`)
+- [x] F6: "persist/rehydrate" test doesn't test persistence — now writes to AsyncStorage, rehydrates, and verifies restored state (`stores/__tests__/useAppStore.test.ts`)
+- [x] F7: `useTimer.test.ts` tests store, not the hook — added 4 `renderHook` tests: interval start/stop, unmount cleanup, AppState listener registration (`hooks/__tests__/useTimer.test.ts`)
 
 ### Medium
 

@@ -70,21 +70,21 @@ export default function TimerScreen() {
     transform: [{ scale: pulseScale.value }],
   }));
 
-  // Accessibility: announce time every minute
+  // Accessibility: announce time every minute (throttled for TalkBack)
   const lastAnnouncedMinute = useRef(-1);
-  const isOnMinuteBoundary = timerState === 'running'
-    && remaining > 0
-    && Math.floor(remaining / 60000) !== lastAnnouncedMinute.current;
+  const accessibleTimeRef = useRef(formatTimeAccessible(remaining));
   const prevMode = useRef(mode);
 
   useEffect(() => {
     if (timerState !== 'running') {
       lastAnnouncedMinute.current = -1;
+      accessibleTimeRef.current = formatTimeAccessible(remaining);
       return;
     }
     const currentMinute = Math.floor(remaining / 60000);
     if (currentMinute !== lastAnnouncedMinute.current && currentMinute >= 0) {
       lastAnnouncedMinute.current = currentMinute;
+      accessibleTimeRef.current = formatTimeAccessible(remaining);
       if (Platform.OS === 'ios') {
         AccessibilityInfo.announceForAccessibility(formatTimeAccessible(remaining));
       }
@@ -145,8 +145,8 @@ export default function TimerScreen() {
               <Text
                 className="text-5xl font-light text-slate-800 dark:text-slate-100"
                 accessibilityRole="text"
-                accessibilityLabel={formatTimeAccessible(remaining)}
-                {...(Platform.OS === 'android' && isOnMinuteBoundary ? { accessibilityLiveRegion: 'polite' as const } : {})}
+                accessibilityLabel={accessibleTimeRef.current}
+                {...(Platform.OS === 'android' ? { accessibilityLiveRegion: 'polite' as const } : {})}
               >
                 {formatTime(remaining)}
               </Text>
