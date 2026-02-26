@@ -48,7 +48,7 @@ Status: MVP core implemented. Bug fixes + tests done, polish remaining.
 
 ### Critical
 
-- [x] F1: `reschedule()` cancels all notifications even when `enabled === false` — added early return guard at top of `reschedule()` before `cancelScheduled()` (`hooks/useNotifications.ts`)
+- [x] F1: `reschedule()` cancels all notifications even when `enabled === false` — removed `reschedule()` entirely as dead code; caller `useTimer.ts` already gates on `notificationsEnabled` and calls `scheduleSessionEnd`/`cancelScheduled` directly (`hooks/useNotifications.ts`)
 - [x] F2: `accessibilityLiveRegion` prop toggling is a regression — now always-on `"polite"` on Android; accessible label throttled to minute boundaries via ref (`app/(tabs)/index.tsx`)
 
 ### High
@@ -61,21 +61,21 @@ Status: MVP core implemented. Bug fixes + tests done, polish remaining.
 
 ### Medium
 
-- [ ] F8: AnimatedCircle tests are smoke-only — assert `strokeDashoffset` calculation, children rendering, color props (`components/__tests__/AnimatedCircle.test.tsx`)
-- [ ] F9: `jest.setup.js` localStorage mock not cleared between tests — add `beforeEach(() => localStorage.clear())` or clear in setup (`jest.setup.js`)
-- [ ] F10: Notification body always says "Short Break" on focus complete — doesn't know about `cycleCount`, so lies on 4th cycle. Pass next mode or cycle count to `scheduleSessionEnd` (`hooks/useNotifications.ts`)
-- [ ] F11: `scheduleSessionEnd` options API is confusing and unused in production — `{ enabled: undefined }` bypasses guard. Simplify to plain `enabled: boolean` param or remove options pattern entirely (`hooks/useNotifications.ts`)
-- [ ] F12: `weeklyStats` shallow copy mutates inner objects — `todayEntry.sessions += 1` mutates original `DayStats` ref, violating immutability. Clone the entry before mutating (`stores/useAppStore.ts`)
+- [x] F8: AnimatedCircle tests are smoke-only — assert `strokeDashoffset` calculation, children rendering, color props (`components/__tests__/AnimatedCircle.test.tsx`)
+- [x] F9: `jest.setup.js` localStorage mock not cleared between tests — moved `beforeEach` cleanup to `jest.setup.afterEnv.js` via `setupFilesAfterEnv` (`jest.config.js`)
+- [x] F10: Notification body always says "Short Break" on focus complete — now passes `cycleCount` to `scheduleSessionEnd` to determine correct next break type (`hooks/useNotifications.ts`, `hooks/useTimer.ts`)
+- [x] F11: `scheduleSessionEnd` options API simplified — removed confusing `options?: { enabled?: boolean }` pattern entirely; caller (`useTimer.ts`) already gates on `notificationsEnabled` (`hooks/useNotifications.ts`)
+- [x] F12: `weeklyStats` shallow copy mutates inner objects — now uses `.map()` to clone entry before incrementing (`stores/useAppStore.ts`)
 
 ### Low
 
-- [ ] F13: `transformIgnorePatterns` regex is fragile — consider using jest-expo preset defaults or breaking into named entries (`jest.config.js`)
-- [ ] F14: No tests for `resetDailyIfNeeded` streak-breaking at day boundaries — the destructive "lost your streak" path is uncovered (`stores/__tests__/useAppStore.test.ts`)
+- [x] F13: `transformIgnorePatterns` regex is fragile — broken into named `packagesToTransform` array entries (`jest.config.js`)
+- [x] F14: No tests for `resetDailyIfNeeded` streak-breaking at day boundaries — added 5 tests: day reset, streak break, streak preserve, no-op, weeklyStats filtering (`stores/__tests__/useAppStore.test.ts`)
 
 ## 5. P3 Polish (low priority)
 
-- [ ] `app/(tabs)/index.tsx` — smooth color transition on mode change using `interpolateColor` + `withTiming(600ms)` from Reanimated (spec Task 21, AC-25)
-- [ ] P3 edge case hardening tests (spec Task 25): midnight crossing, timezone change, negative remaining clamping
+- [x] `app/(tabs)/index.tsx` — smooth color transition on mode change using `interpolateColor` + `withTiming(600ms)` from Reanimated (spec Task 21, AC-25)
+- [x] P3 edge case hardening tests (spec Task 25): midnight crossing, negative remaining clamping, weeklyStats immutability (`stores/__tests__/useAppStore.test.ts`)
 
 ## Notes
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, useColorScheme, Platform, AccessibilityInfo } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -7,6 +7,7 @@ import Animated, {
   withRepeat,
   withSequence,
   useSharedValue,
+  interpolateColor,
 } from 'react-native-reanimated';
 import { useAppStore } from '@/stores/useAppStore';
 import { getModeColor } from '@/constants/colors';
@@ -37,6 +38,28 @@ export default function TimerScreen() {
   const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
 
   const modeColor = getModeColor(mode);
+
+  // Animated color transition on mode change (AC-25)
+  // Track prev/current colors to interpolate directly between them (avoids intermediate colors)
+  const prevColorRef = useRef(modeColor);
+  const [colorPair, setColorPair] = useState([modeColor, modeColor]);
+  const colorProgress = useSharedValue(1);
+
+  useEffect(() => {
+    setColorPair([prevColorRef.current, modeColor]);
+    colorProgress.value = 0;
+    colorProgress.value = withTiming(1, { duration: 600 });
+    prevColorRef.current = modeColor;
+  }, [modeColor]);
+
+  const animatedModeColorStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(
+      colorProgress.value,
+      [0, 1],
+      [colorPair[0], colorPair[1]],
+    ),
+  }));
+
   const totalDuration =
     mode === 'focus'
       ? focusDuration
@@ -112,12 +135,12 @@ export default function TimerScreen() {
           <Text className="text-sm text-slate-400 dark:text-slate-500">
             Sessions: {todaySessions}
           </Text>
-          <Text
+          <Animated.Text
             className="text-lg font-semibold"
-            style={{ color: modeColor }}
+            style={animatedModeColorStyle}
           >
             {MODE_LABELS[mode]}
-          </Text>
+          </Animated.Text>
         </View>
 
         {/* Center: circle with time */}
@@ -134,12 +157,12 @@ export default function TimerScreen() {
                 <Text className="text-lg font-semibold text-slate-600 dark:text-slate-300">
                   Session Complete
                 </Text>
-                <Text
+                <Animated.Text
                   className="mt-1 text-base"
-                  style={{ color: modeColor }}
+                  style={animatedModeColorStyle}
                 >
                   Ready for {MODE_LABELS[mode]}
-                </Text>
+                </Animated.Text>
               </View>
             ) : (
               <Text

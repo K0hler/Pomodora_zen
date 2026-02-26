@@ -4,7 +4,7 @@ import { Audio } from 'expo-av';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useAppStore } from '@/stores/useAppStore';
-import { cancelScheduled, scheduleSessionEnd, reschedule } from '@/hooks/useNotifications';
+import { cancelScheduled, scheduleSessionEnd } from '@/hooks/useNotifications';
 import { SoundOption } from '@/types';
 
 const SOUND_FILES: Record<Exclude<SoundOption, 'none'>, ReturnType<typeof require>> = {
@@ -53,6 +53,7 @@ export function useTimer(): void {
   const notificationsEnabled = useAppStore((s) => s.notificationsEnabled);
   const mode = useAppStore((s) => s.mode);
   const endTime = useAppStore((s) => s.endTime);
+  const cycleCount = useAppStore((s) => s.cycleCount);
 
   // Interval for ticking
   useEffect(() => {
@@ -115,9 +116,9 @@ export function useTimer(): void {
     if (!notificationsEnabled) return;
 
     if (timerState === 'running' && endTime) {
-      scheduleSessionEnd(endTime, mode);
+      scheduleSessionEnd(endTime, mode, cycleCount);
     } else if (timerState === 'paused' || timerState === 'idle') {
       cancelScheduled();
     }
-  }, [timerState, endTime, notificationsEnabled]);
+  }, [timerState, endTime, notificationsEnabled, cycleCount]);
 }

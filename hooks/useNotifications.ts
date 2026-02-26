@@ -24,18 +24,33 @@ export async function requestPermissions(): Promise<boolean> {
   }
 }
 
+/**
+ * Schedule a notification for when the current session ends.
+ * @param endTime - epoch ms when timer expires
+ * @param currentMode - the mode currently running
+ * @param cycleCount - current focus cycle count (0-3), used to determine if next break is long
+ */
 export async function scheduleSessionEnd(
   endTime: number,
-  mode: TimerMode,
-  options?: { enabled?: boolean },
+  currentMode: TimerMode,
+  cycleCount = 0,
 ): Promise<void> {
-  if (options?.enabled === false) return;
   try {
-    const isBreak = mode !== 'focus';
-    const title = isBreak ? 'Break Over!' : 'Focus Complete!';
-    const body = isBreak
-      ? 'Time to get back to focus.'
-      : `Great work! Time for a ${MODE_LABELS[mode === 'focus' ? 'shortBreak' : mode]}.`;
+    const isBreak = currentMode !== 'focus';
+    let title: string;
+    let body: string;
+
+    if (isBreak) {
+      title = 'Break Over!';
+      body = 'Time to get back to focus.';
+    } else {
+      title = 'Focus Complete!';
+      // Determine the actual next break type based on cycle count
+      // cycleCount is the count *before* this session completes,
+      // so after completion it will be cycleCount+1
+      const nextBreak: TimerMode = (cycleCount + 1) >= 4 ? 'longBreak' : 'shortBreak';
+      body = `Great work! Time for a ${MODE_LABELS[nextBreak]}.`;
+    }
 
     await Notifications.scheduleNotificationAsync({
       content: { title, body },
@@ -54,12 +69,3 @@ export async function cancelScheduled(): Promise<void> {
   }
 }
 
-export async function reschedule(
-  newEndTime: number,
-  mode: TimerMode,
-  options?: { enabled?: boolean },
-): Promise<void> {
-  if (options?.enabled === false) return;
-  await cancelScheduled();
-  await scheduleSessionEnd(newEndTime, mode, options);
-}

@@ -331,6 +331,108 @@ describe('Settings', () => {
   });
 });
 
+describe('resetDailyIfNeeded', () => {
+  test('resets todaySessions and updates todayDate on day change', () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayISO = yesterday.toISOString().slice(0, 10);
+    const todayISO = new Date().toISOString().slice(0, 10);
+
+    useAppStore.setState({
+      todayDate: yesterdayISO,
+      todaySessions: 5,
+      lastSessionDate: yesterdayISO,
+      streakDays: 3,
+    });
+
+    useAppStore.getState().resetDailyIfNeeded();
+
+    const state = useAppStore.getState();
+    expect(state.todayDate).toBe(todayISO);
+    expect(state.todaySessions).toBe(0);
+    // Streak preserved — lastSessionDate was yesterday
+    expect(state.streakDays).toBe(3);
+  });
+
+  test('breaks streak when lastSessionDate is not yesterday or today', () => {
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    const threeDaysAgoISO = threeDaysAgo.toISOString().slice(0, 10);
+
+    const oldDate = new Date();
+    oldDate.setDate(oldDate.getDate() - 2);
+    const oldDateISO = oldDate.toISOString().slice(0, 10);
+
+    useAppStore.setState({
+      todayDate: oldDateISO, // triggers day change
+      todaySessions: 2,
+      lastSessionDate: threeDaysAgoISO, // missed a day
+      streakDays: 10,
+    });
+
+    useAppStore.getState().resetDailyIfNeeded();
+
+    const state = useAppStore.getState();
+    expect(state.streakDays).toBe(0);
+    expect(state.todaySessions).toBe(0);
+  });
+
+  test('preserves streak when lastSessionDate is today', () => {
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const oldDate = new Date();
+    oldDate.setDate(oldDate.getDate() - 1);
+
+    useAppStore.setState({
+      todayDate: oldDate.toISOString().slice(0, 10),
+      todaySessions: 3,
+      lastSessionDate: todayISO,
+      streakDays: 7,
+    });
+
+    useAppStore.getState().resetDailyIfNeeded();
+
+    expect(useAppStore.getState().streakDays).toBe(7);
+  });
+
+  test('no-op when todayDate matches current date', () => {
+    const todayISO = new Date().toISOString().slice(0, 10);
+    useAppStore.setState({
+      todayDate: todayISO,
+      todaySessions: 4,
+      streakDays: 5,
+    });
+
+    useAppStore.getState().resetDailyIfNeeded();
+
+    expect(useAppStore.getState().todaySessions).toBe(4);
+    expect(useAppStore.getState().streakDays).toBe(5);
+  });
+
+  test('filters weeklyStats to last 7 days on day change', () => {
+    const oldDate = new Date();
+    oldDate.setDate(oldDate.getDate() - 1);
+    const tenDaysAgo = new Date();
+    tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
+
+    useAppStore.setState({
+      todayDate: oldDate.toISOString().slice(0, 10),
+      lastSessionDate: oldDate.toISOString().slice(0, 10),
+      weeklyStats: [
+        { date: tenDaysAgo.toISOString().slice(0, 10), sessions: 3 },
+        { date: oldDate.toISOString().slice(0, 10), sessions: 2 },
+      ],
+      streakDays: 1,
+    });
+
+    useAppStore.getState().resetDailyIfNeeded();
+
+    const stats = useAppStore.getState().weeklyStats;
+    // 10-day-old entry should be filtered out
+    expect(stats).toHaveLength(1);
+    expect(stats[0].date).toBe(oldDate.toISOString().slice(0, 10));
+  });
+});
+
 describe('Cycle Counting', () => {
   test('4 focus sessions → long break, then reset to 0', () => {
     const now = Date.now();
@@ -354,5 +456,81 @@ describe('Cycle Counting', () => {
 
     expect(useAppStore.getState().mode).toBe('longBreak');
     expect(useAppStore.getState().cycleCount).toBe(0);
+  });
+});
+
+describe('Edge Cases (P3)', () => {
+  test('negative remaining is clamped to 0 on tick', () => {
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    useAppStore.getState().startTimer();
+    const endTime = useAppStore.getState().endTime!;
+
+    // Jump way past endTime
+    jest.spyOn(Date, 'now').mockReturnValue(endTime + 60000);
+    useAppStore.getState().tick();
+
+    // Should have completed session, not have negative remaining
+    expect(useAppStore.getState().timerState).toBe('transitioning');
+    expect(useAppStore.getState().remaining).toBeGreaterThanOrEqual(0);
+  });
+
+  test('negative remaining is clamped to 0 on pauseTimer', () => {
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    useAppStore.getState().startTimer();
+
+    // Jump past endTime then pause — remaining should be >= 0
+    jest.spyOn(Date, 'now').mockReturnValue(now + 99999999);
+    useAppStore.getState().pauseTimer();
+
+    expect(useAppStore.getState().remaining).toBe(0);
+  });
+
+  test('midnight crossing: resetDailyIfNeeded resets todaySessions at day boundary', () => {
+    // Simulate state from "yesterday"
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayISO = yesterday.toISOString().slice(0, 10);
+    const todayISO = new Date().toISOString().slice(0, 10);
+
+    useAppStore.setState({
+      todayDate: yesterdayISO,
+      todaySessions: 8,
+      lastSessionDate: yesterdayISO,
+      streakDays: 5,
+    });
+
+    // "Midnight crosses" — resetDailyIfNeeded called
+    useAppStore.getState().resetDailyIfNeeded();
+
+    const state = useAppStore.getState();
+    expect(state.todayDate).toBe(todayISO);
+    expect(state.todaySessions).toBe(0);
+    // Streak should be preserved (last session was yesterday)
+    expect(state.streakDays).toBe(5);
+  });
+
+  test('weeklyStats immutability: incrementSession does not mutate original entries', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const originalEntry = { date: today, sessions: 2 };
+    const weeklyStats = [originalEntry];
+
+    useAppStore.setState({
+      todayDate: today,
+      todaySessions: 2,
+      weeklyStats,
+      lastSessionDate: today,
+    });
+
+    useAppStore.getState().incrementSession();
+
+    // Original entry object should NOT have been mutated
+    expect(originalEntry.sessions).toBe(2);
+    // Store entry should be updated
+    const updatedEntry = useAppStore.getState().weeklyStats.find((e) => e.date === today);
+    expect(updatedEntry?.sessions).toBe(3);
   });
 });

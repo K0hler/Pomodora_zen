@@ -249,12 +249,11 @@ export const useAppStore = create<AppStore>()(
         const prevLastSessionDate = state.lastSessionDate;
         const newTodaySessions = state.todaySessions + 1;
 
-        // Update weeklyStats
-        const weeklyStats = [...state.weeklyStats];
-        const todayEntry = weeklyStats.find((e) => e.date === today);
-        if (todayEntry) {
-          todayEntry.sessions += 1;
-        } else {
+        // Update weeklyStats (clone entry to avoid mutating original)
+        const weeklyStats = state.weeklyStats.map((e) =>
+          e.date === today ? { ...e, sessions: e.sessions + 1 } : e
+        );
+        if (!weeklyStats.some((e) => e.date === today)) {
           weeklyStats.push({ date: today, sessions: 1 });
         }
 

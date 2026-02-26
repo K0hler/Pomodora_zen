@@ -37,7 +37,8 @@ yarn-error.*
 .env*.local
 
 # jest (Node 25 localStorage workaround)
-.jest-ls
+.jest-ls*
+.jest-localstorage*
 
 # typescript
 *.tsbuildinfo
