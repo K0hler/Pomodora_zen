@@ -22,8 +22,12 @@ function calculateStreak(
   prevLastSessionDate?: string | null,
 ): void {
   const s = get();
+  const today = getISODate();
   const yesterday = getYesterdayISO();
   const prev = prevLastSessionDate ?? s.lastSessionDate;
+
+  // Already counted today — no-op
+  if (prev === today) return;
 
   if (s.todaySessions === 1) {
     if (prev === yesterday) {

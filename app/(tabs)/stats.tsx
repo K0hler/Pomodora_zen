@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, ScrollView, useColorScheme } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
+import { useIsDark } from '@/hooks/useIsDark';
 import { getModeColor, COLORS } from '@/constants/colors';
-import { getISODate } from '@/utils/time';
+import { getISODate, getLocalISODaysAgo } from '@/utils/time';
 import AnimatedCircle from '@/components/AnimatedCircle';
 
 function getStreakMessage(streak: number): string {
@@ -18,9 +19,7 @@ function getStreakMessage(streak: number): string {
 function getLast7Days(): string[] {
   const days: string[] = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    days.push(d.toISOString().slice(0, 10));
+    days.push(getLocalISODaysAgo(i));
   }
   return days;
 }
@@ -38,10 +37,8 @@ export default function StatsScreen() {
   const streakDays = useAppStore((s) => s.streakDays);
   const weeklyStats = useAppStore((s) => s.weeklyStats);
   const mode = useAppStore((s) => s.mode);
-  const theme = useAppStore((s) => s.theme);
 
-  const systemScheme = useColorScheme();
-  const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+  const isDark = useIsDark();
 
   const modeColor = getModeColor(mode);
   const goalProgress = dailyGoal > 0 ? todaySessions / dailyGoal : 0;

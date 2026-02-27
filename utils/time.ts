@@ -27,15 +27,24 @@ export function minutesToMs(min: number): number {
   return min * 60000;
 }
 
+function toLocalISO(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function getISODate(date?: Date): string {
-  const d = date ?? new Date();
-  return d.toISOString().slice(0, 10);
+  return toLocalISO(date ?? new Date());
 }
 
 export function getYesterdayISO(): string {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
+  return toLocalISO(d);
+}
+
+export function getLocalISODaysAgo(daysAgo: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return toLocalISO(d);
 }
 
 export function isWithinLast7Days(dateStr: string): boolean {

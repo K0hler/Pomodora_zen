@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, useColorScheme, Platform, AccessibilityInfo } from 'react-native';
+import { View, Text, Platform, AccessibilityInfo } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
   interpolateColor,
 } from 'react-native-reanimated';
 import { useAppStore } from '@/stores/useAppStore';
+import { useIsDark } from '@/hooks/useIsDark';
 import { getModeColor } from '@/constants/colors';
 import { formatTime, formatTimeAccessible } from '@/utils/time';
 import { MODE_LABELS } from '@/types';
@@ -26,16 +27,13 @@ export default function TimerScreen() {
   const focusDuration = useAppStore((s) => s.focusDuration);
   const shortBreakDuration = useAppStore((s) => s.shortBreakDuration);
   const longBreakDuration = useAppStore((s) => s.longBreakDuration);
-  const theme = useAppStore((s) => s.theme);
-
   const startTimer = useAppStore((s) => s.startTimer);
   const pauseTimer = useAppStore((s) => s.pauseTimer);
   const resumeTimer = useAppStore((s) => s.resumeTimer);
   const resetTimer = useAppStore((s) => s.resetTimer);
   const skipSession = useAppStore((s) => s.skipSession);
 
-  const systemScheme = useColorScheme();
-  const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+  const isDark = useIsDark();
 
   const modeColor = getModeColor(mode);
 

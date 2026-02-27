@@ -1,15 +1,13 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useColorScheme } from 'react-native';
 import { useAppStore } from '@/stores/useAppStore';
+import { useIsDark } from '@/hooks/useIsDark';
 import { getModeColor, COLORS } from '@/constants/colors';
 
 export default function TabLayout() {
   const mode = useAppStore((s) => s.mode);
-  const theme = useAppStore((s) => s.theme);
-  const systemScheme = useColorScheme();
 
-  const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+  const isDark = useIsDark();
   const activeTintColor = getModeColor(mode);
 
   return (

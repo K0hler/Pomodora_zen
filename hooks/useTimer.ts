@@ -1,32 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
-import { Audio } from 'expo-av';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useAppStore } from '@/stores/useAppStore';
 import { cancelScheduled, scheduleSessionEnd } from '@/hooks/useNotifications';
-import { SoundOption } from '@/types';
-
-const SOUND_FILES: Record<Exclude<SoundOption, 'none'>, ReturnType<typeof require>> = {
-  bell: require('@/assets/sounds/bell.mp3'),
-  gong: require('@/assets/sounds/gong.mp3'),
-  birds: require('@/assets/sounds/birds.mp3'),
-};
-
-async function playSound(soundOption: SoundOption): Promise<void> {
-  if (soundOption === 'none') return;
-  try {
-    const { sound } = await Audio.Sound.createAsync(SOUND_FILES[soundOption]);
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if (status.isLoaded && status.didJustFinish) {
-        sound.unloadAsync();
-      }
-    });
-    await sound.playAsync();
-  } catch (e) {
-    console.warn('Failed to play sound:', e);
-  }
-}
+import { playSound } from '@/constants/sounds';
 
 async function fireHaptics(): Promise<void> {
   try {
@@ -117,8 +95,8 @@ export function useTimer(): void {
 
     if (timerState === 'running' && endTime) {
       scheduleSessionEnd(endTime, mode, cycleCount);
-    } else if (timerState === 'paused' || timerState === 'idle') {
+    } else {
       cancelScheduled();
     }
-  }, [timerState, endTime, notificationsEnabled, cycleCount]);
+  }, [timerState, endTime, notificationsEnabled]);
 }

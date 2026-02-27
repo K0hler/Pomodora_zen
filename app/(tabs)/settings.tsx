@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, Switch, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Audio } from 'expo-av';
 import { useAppStore } from '@/stores/useAppStore';
 import { getModeColor } from '@/constants/colors';
+import { playSound } from '@/constants/sounds';
 import { msToMinutes } from '@/utils/time';
 import {
   Preset,
@@ -18,32 +18,9 @@ import {
 import Stepper from '@/components/Stepper';
 import SettingsSection from '@/components/SettingsSection';
 
-const SOUND_FILES: Partial<Record<SoundOption, ReturnType<typeof require>>> = {
-  bell: require('@/assets/sounds/bell.mp3'),
-  gong: require('@/assets/sounds/gong.mp3'),
-  birds: require('@/assets/sounds/birds.mp3'),
-};
-
 const PRESETS: Preset[] = ['classic', 'shortSprint', 'deepWork', 'custom'];
 const SOUNDS: SoundOption[] = ['bell', 'gong', 'birds', 'none'];
 const THEMES: ThemeOption[] = ['system', 'light', 'dark'];
-
-async function previewSound(option: SoundOption) {
-  if (option === 'none') return;
-  try {
-    const file = SOUND_FILES[option];
-    if (!file) return;
-    const { sound } = await Audio.Sound.createAsync(file);
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if (status.isLoaded && status.didJustFinish) {
-        sound.unloadAsync();
-      }
-    });
-    await sound.playAsync();
-  } catch (e) {
-    console.warn('Sound preview failed:', e);
-  }
-}
 
 function ToggleRow({
   label,
@@ -180,7 +157,7 @@ export default function SettingsScreen() {
                     key={s}
                     onPress={() => {
                       setSoundOption(s);
-                      previewSound(s);
+                      playSound(s);
                     }}
                     accessibilityLabel={`Select ${SOUND_LABELS[s]} sound`}
                     accessibilityRole="button"
