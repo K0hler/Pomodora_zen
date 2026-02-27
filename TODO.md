@@ -77,6 +77,20 @@ Status: MVP core implemented. Bug fixes + tests done, polish remaining.
 - [x] `app/(tabs)/index.tsx` — smooth color transition on mode change using `interpolateColor` + `withTiming(600ms)` from Reanimated (spec Task 21, AC-25)
 - [x] P3 edge case hardening tests (spec Task 25): midnight crossing, negative remaining clamping, weeklyStats immutability (`stores/__tests__/useAppStore.test.ts`)
 
+## 6. Next Steps (post-implementation)
+
+- [ ] **Code Review** — `/bmad-bmm-code-review` (💻 Amelia, Developer Agent)
+  Ревью кода перед финализацией — проверить качество, паттерны, возможные проблемы.
+
+- [ ] **QA Automation Test** — `/bmad-bmm-qa-generate-e2e-tests` (🧪 Quinn, QA Engineer)
+  Сгенерировать автоматизированные E2E-тесты для дополнительного покрытия.
+
+- [ ] **Retrospective** — `/bmad-bmm-retrospective` (🏃 Bob, Scrum Master)
+  Ретроспектива по завершённой работе — уроки, улучшения, план на будущее.
+
+- [ ] **Quick Dev (по необходимости)** — `/bmad-bmm-quick-dev` (🚀 Barry, Quick Flow Solo Dev)
+  Быстрая разработка отдельных фич или фиксов без тяжёлого планирования.
+
 ## Notes
 
 - Package versions are intentionally upgraded (SDK 54 vs spec's SDK 52) — working correctly
