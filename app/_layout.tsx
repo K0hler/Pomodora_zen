@@ -8,6 +8,7 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { useAppStore } from '@/stores/useAppStore';
 import { useTimer } from '@/hooks/useTimer';
 import { requestPermissions } from '@/hooks/useNotifications';
+import GradientBackground from '@/components/GradientBackground';
 
 export default function RootLayout() {
   const _hasHydrated = useAppStore((s) => s._hasHydrated);
@@ -58,19 +59,21 @@ export default function RootLayout() {
 
   if (!isReady) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
-        <ActivityIndicator size="large" color="#6366f1" />
-        <Text className="mt-4 text-slate-500">Loading...</Text>
-      </View>
+      <GradientBackground>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color="#30e8c9" />
+          <Text className="mt-4 text-slate-500">Loading...</Text>
+        </View>
+      </GradientBackground>
     );
   }
 
   return (
-    <>
+    <GradientBackground>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
       </Stack>
       <StatusBar style="auto" />
-    </>
+    </GradientBackground>
   );
 }
