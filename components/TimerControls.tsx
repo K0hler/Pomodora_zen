@@ -35,9 +35,22 @@ function ControlButton({
       className={`items-center justify-center rounded-full ${
         isLarge ? 'h-20 w-20' : 'h-14 w-14'
       }`}
-      style={{ backgroundColor: isLarge ? color : 'transparent', borderWidth: isLarge ? 0 : 1.5, borderColor: color }}
+      style={isLarge ? {
+        backgroundColor: `${color}33`,
+        borderWidth: 1,
+        borderColor: `${color}80`,
+        shadowColor: color,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.4,
+        shadowRadius: 15,
+        elevation: 8,
+      } : {
+        backgroundColor: `${color}15`,
+        borderWidth: 1,
+        borderColor: `${color}4D`,
+      }}
     >
-      <Ionicons name={icon} size={isLarge ? 32 : 24} color={isLarge ? '#fff' : color} />
+      <Ionicons name={icon} size={isLarge ? 32 : 24} color={color} />
     </Pressable>
   );
 }
