@@ -153,7 +153,9 @@ export default function TimerScreen() {
             progress={progress}
             size={280}
             strokeWidth={12}
-            color={modeColor}
+            color={isDark ? '#22d3ee' : modeColor}
+            secondaryColor={isDark ? '#a78bfa' : undefined}
+            glowColor={isDark ? 'rgba(34,211,238,0.4)' : undefined}
             trackColor={isDark ? 'rgba(167,139,250,0.1)' : '#e2e8f0'}
           >
             {isTransitioning ? (

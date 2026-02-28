@@ -1,10 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import Animated, {
   useAnimatedProps,
   withTiming,
-  useSharedValue,
   useDerivedValue,
 } from 'react-native-reanimated';
 
@@ -15,7 +14,9 @@ interface AnimatedCircleProps {
   size: number;
   strokeWidth: number;
   color: string;
+  secondaryColor?: string;
   trackColor?: string;
+  glowColor?: string;
   children?: React.ReactNode;
 }
 
@@ -24,7 +25,9 @@ export default function AnimatedCircle({
   size,
   strokeWidth,
   color,
+  secondaryColor,
   trackColor = '#e2e8f0',
+  glowColor,
   children,
 }: AnimatedCircleProps) {
   const radius = (size - strokeWidth) / 2;
@@ -47,6 +50,12 @@ export default function AnimatedCircle({
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Defs>
+          <SvgGradient id="ringGradient" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={color} />
+            <Stop offset="1" stopColor={secondaryColor ?? color} />
+          </SvgGradient>
+        </Defs>
         {/* Track */}
         <Circle
           cx={center}
@@ -56,12 +65,29 @@ export default function AnimatedCircle({
           strokeWidth={strokeWidth}
           fill="none"
         />
+        {/* Glow behind progress */}
+        {glowColor && (
+          <AnimatedCircleComponent
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke={glowColor}
+            strokeWidth={strokeWidth + 6}
+            fill="none"
+            strokeDasharray={circumference}
+            animatedProps={animatedProps}
+            strokeLinecap="round"
+            rotation="-90"
+            origin={`${center}, ${center}`}
+            opacity={0.3}
+          />
+        )}
         {/* Progress */}
         <AnimatedCircleComponent
           cx={center}
           cy={center}
           r={radius}
-          stroke={color}
+          stroke="url(#ringGradient)"
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={circumference}
