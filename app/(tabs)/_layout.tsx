@@ -14,11 +14,14 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: activeTintColor,
+        tabBarActiveTintColor: isDark ? COLORS.primary.dark : COLORS.primary.light,
         tabBarInactiveTintColor: COLORS.muted,
         tabBarStyle: {
           backgroundColor: isDark ? COLORS.tabBar.dark : COLORS.tabBar.light,
           borderTopColor: isDark ? COLORS.border.dark : COLORS.border.light,
+          borderTopWidth: 1,
+          position: 'absolute',
+          elevation: 0,
         },
       }}
     >
