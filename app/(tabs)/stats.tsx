@@ -3,9 +3,10 @@ import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
 import { useIsDark } from '@/hooks/useIsDark';
-import { getModeColor, COLORS } from '@/constants/colors';
+import { getModeColor } from '@/constants/colors';
 import { getISODate, getLocalISODaysAgo } from '@/utils/time';
 import AnimatedCircle from '@/components/AnimatedCircle';
+import GlassCard from '@/components/GlassCard';
 
 function getStreakMessage(streak: number): string {
   if (streak === 0) return 'Start your streak today!';
@@ -24,13 +25,6 @@ function getLast7Days(): string[] {
   return days;
 }
 
-function formatDayLabel(dateStr: string): string {
-  const today = getISODate();
-  if (dateStr === today) return 'Today';
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-}
-
 export default function StatsScreen() {
   const todaySessions = useAppStore((s) => s.todaySessions);
   const dailyGoal = useAppStore((s) => s.dailyGoal);
@@ -46,7 +40,7 @@ export default function StatsScreen() {
   const today = getISODate();
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900" edges={['top']}>
+    <SafeAreaView className="flex-1" edges={['top']}>
       <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false}>
         <Text className="mb-6 text-2xl font-bold text-slate-800 dark:text-slate-100">
           Stats
@@ -54,66 +48,94 @@ export default function StatsScreen() {
 
         {/* Daily Goal Ring */}
         <View className="mb-8 items-center">
-          <AnimatedCircle
-            progress={goalProgress}
-            size={180}
-            strokeWidth={10}
-            color={modeColor}
-            trackColor={isDark ? '#334155' : '#e2e8f0'}
-          >
+          <GlassCard style={{ padding: 20 }}>
             <View className="items-center">
-              <Text className="text-3xl font-bold text-slate-800 dark:text-slate-100">
-                {todaySessions}/{dailyGoal}
-              </Text>
-              <Text className="text-sm text-slate-400 dark:text-slate-500">
-                sessions today
-              </Text>
+              <AnimatedCircle
+                progress={goalProgress}
+                size={180}
+                strokeWidth={10}
+                color={isDark ? '#22d3ee' : modeColor}
+                secondaryColor={isDark ? '#a78bfa' : undefined}
+                glowColor={isDark ? 'rgba(34,211,238,0.4)' : undefined}
+                trackColor={isDark ? 'rgba(167,139,250,0.1)' : '#e2e8f0'}
+              >
+                <View className="items-center">
+                  <Text className="text-3xl font-bold text-slate-800 dark:text-slate-100">
+                    {todaySessions}/{dailyGoal}
+                  </Text>
+                  <Text className="text-sm text-slate-400 dark:text-slate-500">
+                    sessions today
+                  </Text>
+                </View>
+              </AnimatedCircle>
             </View>
-          </AnimatedCircle>
+          </GlassCard>
         </View>
 
         {/* Streak */}
-        <View className="mb-8 items-center rounded-xl bg-slate-50 px-6 py-5 dark:bg-slate-800">
-          <Text className="text-4xl font-bold" style={{ color: modeColor }}>
-            {streakDays > 0 ? `🔥 ${streakDays}` : '—'}
-          </Text>
-          <Text className="mt-1 text-base text-slate-500 dark:text-slate-400">
-            {getStreakMessage(streakDays)}
-          </Text>
+        <View className="mb-8">
+          <GlassCard style={{ padding: 20 }}>
+            <View className="items-center">
+              <Text className="text-4xl font-bold" style={{ color: modeColor }}>
+                {streakDays > 0 ? `🔥 ${streakDays}` : '—'}
+              </Text>
+              <Text className="mt-1 text-base text-slate-500 dark:text-slate-400">
+                {getStreakMessage(streakDays)}
+              </Text>
+            </View>
+          </GlassCard>
         </View>
 
-        {/* This Week */}
+        {/* This Week - Bar Chart */}
         <View className="mb-8">
           <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             This Week
           </Text>
-          <View className="rounded-xl bg-slate-50 dark:bg-slate-800">
-            {last7Days.map((date) => {
-              const entry = weeklyStats.find((e) => e.date === date);
-              const sessions = entry?.sessions ?? 0;
-              const isToday = date === today;
-              return (
-                <View
-                  key={date}
-                  className="flex-row items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700"
-                  style={isToday ? { backgroundColor: modeColor + '10' } : undefined}
-                >
-                  <Text
-                    className="text-base text-slate-600 dark:text-slate-300"
-                    style={isToday ? { fontWeight: '600', color: modeColor } : undefined}
-                  >
-                    {formatDayLabel(date)}
-                  </Text>
-                  <Text
-                    className="text-base font-medium text-slate-800 dark:text-slate-200"
-                    style={isToday ? { color: modeColor } : undefined}
-                  >
-                    {sessions} {sessions === 1 ? 'session' : 'sessions'}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+          <GlassCard style={{ padding: 20 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 140 }}>
+              {last7Days.map((date) => {
+                const entry = weeklyStats.find((e) => e.date === date);
+                const sessions = entry?.sessions ?? 0;
+                const isToday = date === today;
+                const maxSessions = Math.max(...last7Days.map(d => weeklyStats.find(e => e.date === d)?.sessions ?? 0), 1);
+                const barHeight = Math.max((sessions / maxSessions) * 100, 4);
+                const dayLabel = new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'narrow' });
+
+                return (
+                  <View key={date} style={{ alignItems: 'center', flex: 1, gap: 8 }}>
+                    <View
+                      style={{
+                        width: isToday ? 12 : 10,
+                        height: barHeight,
+                        borderRadius: 5,
+                        backgroundColor: isToday
+                          ? modeColor
+                          : isDark ? 'rgba(255,255,255,0.15)' : `${modeColor}40`,
+                        ...(isToday && {
+                          shadowColor: modeColor,
+                          shadowOffset: { width: 0, height: 0 },
+                          shadowOpacity: 0.5,
+                          shadowRadius: 10,
+                          elevation: 6,
+                        }),
+                      }}
+                    />
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: '700',
+                        color: isToday
+                          ? (isDark ? '#fff' : modeColor)
+                          : (isDark ? 'rgba(255,255,255,0.3)' : '#94a3b8'),
+                      }}
+                    >
+                      {isToday ? 'Today' : dayLabel}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </GlassCard>
         </View>
 
         <View className="h-8" />
