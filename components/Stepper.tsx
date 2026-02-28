@@ -40,7 +40,10 @@ export default function Stepper({
           disabled={!canDecrease}
           className="h-9 w-9 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: canDecrease ? accentColor + '20' : '#e2e8f020',
+            backgroundColor: canDecrease ? `${accentColor}25` : 'rgba(255,255,255,0.1)',
+            borderWidth: 1,
+            borderColor: canDecrease ? `${accentColor}4D` : 'rgba(255,255,255,0.05)',
+            borderRadius: 10,
           }}
         >
           <Ionicons
@@ -62,7 +65,10 @@ export default function Stepper({
           disabled={!canIncrease}
           className="h-9 w-9 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: canIncrease ? accentColor + '20' : '#e2e8f020',
+            backgroundColor: canIncrease ? `${accentColor}25` : 'rgba(255,255,255,0.1)',
+            borderWidth: 1,
+            borderColor: canIncrease ? `${accentColor}4D` : 'rgba(255,255,255,0.05)',
+            borderRadius: 10,
           }}
         >
           <Ionicons

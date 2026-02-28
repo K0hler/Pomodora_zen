@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, Switch, useColorScheme } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
 import { getModeColor } from '@/constants/colors';
+import { useIsDark } from '@/hooks/useIsDark';
 import { playSound } from '@/constants/sounds';
 import { msToMinutes } from '@/utils/time';
 import {
@@ -27,11 +28,13 @@ function ToggleRow({
   value,
   onToggle,
   accentColor,
+  isDark = false,
 }: {
   label: string;
   value: boolean;
   onToggle: () => void;
   accentColor: string;
+  isDark?: boolean;
 }) {
   return (
     <View className="flex-row items-center justify-between py-3">
@@ -39,7 +42,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onToggle}
-        trackColor={{ true: accentColor, false: '#94a3b8' }}
+        trackColor={{ true: accentColor, false: isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8' }}
         accessibilityLabel={label}
       />
     </View>
@@ -68,11 +71,12 @@ export default function SettingsScreen() {
   const setTheme = useAppStore((s) => s.setTheme);
   const setDailyGoal = useAppStore((s) => s.setDailyGoal);
 
+  const isDark = useIsDark();
   const accentColor = getModeColor(mode);
   const isCustom = preset === 'custom';
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900" edges={['top']}>
+    <SafeAreaView className="flex-1" edges={['top']}>
       <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false}>
         <Text className="mb-6 text-2xl font-bold text-slate-800 dark:text-slate-100">
           Settings
@@ -90,14 +94,21 @@ export default function SettingsScreen() {
                 accessibilityRole="button"
                 className="rounded-lg px-3 py-2"
                 style={{
-                  backgroundColor: active ? accentColor : 'transparent',
-                  borderWidth: 1.5,
-                  borderColor: active ? accentColor : '#94a3b8',
+                  backgroundColor: active ? `${accentColor}33` : 'transparent',
+                  borderWidth: 1,
+                  borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                  ...(active && {
+                    shadowColor: accentColor,
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 8,
+                    elevation: 4,
+                  }),
                 }}
               >
                 <Text
                   className="text-sm font-medium"
-                  style={{ color: active ? '#fff' : '#64748b' }}
+                  style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
                 >
                   {PRESET_LABELS[p]}
                 </Text>
@@ -163,14 +174,21 @@ export default function SettingsScreen() {
                     accessibilityRole="button"
                     className="rounded-lg px-3 py-1.5"
                     style={{
-                      backgroundColor: active ? accentColor : 'transparent',
+                      backgroundColor: active ? `${accentColor}33` : 'transparent',
                       borderWidth: 1,
-                      borderColor: active ? accentColor : '#94a3b8',
+                      borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                      ...(active && {
+                        shadowColor: accentColor,
+                        shadowOffset: { width: 0, height: 0 },
+                        shadowOpacity: 0.3,
+                        shadowRadius: 8,
+                        elevation: 4,
+                      }),
                     }}
                   >
                     <Text
                       className="text-sm"
-                      style={{ color: active ? '#fff' : '#64748b' }}
+                      style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
                     >
                       {SOUND_LABELS[s]}
                     </Text>
@@ -179,9 +197,9 @@ export default function SettingsScreen() {
               })}
             </View>
           </View>
-          <ToggleRow label="Sound" value={soundEnabled} onToggle={toggleSound} accentColor={accentColor} />
-          <ToggleRow label="Vibration" value={vibrationEnabled} onToggle={toggleVibration} accentColor={accentColor} />
-          <ToggleRow label="Notifications" value={notificationsEnabled} onToggle={toggleNotifications} accentColor={accentColor} />
+          <ToggleRow label="Sound" value={soundEnabled} onToggle={toggleSound} accentColor={accentColor} isDark={isDark} />
+          <ToggleRow label="Vibration" value={vibrationEnabled} onToggle={toggleVibration} accentColor={accentColor} isDark={isDark} />
+          <ToggleRow label="Notifications" value={notificationsEnabled} onToggle={toggleNotifications} accentColor={accentColor} isDark={isDark} />
         </SettingsSection>
 
         {/* Goals */}
@@ -211,14 +229,21 @@ export default function SettingsScreen() {
                   accessibilityRole="button"
                   className="flex-1 items-center rounded-lg py-2"
                   style={{
-                    backgroundColor: active ? accentColor : 'transparent',
-                    borderWidth: 1.5,
-                    borderColor: active ? accentColor : '#94a3b8',
+                    backgroundColor: active ? `${accentColor}33` : 'transparent',
+                    borderWidth: 1,
+                    borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                    ...(active && {
+                      shadowColor: accentColor,
+                      shadowOffset: { width: 0, height: 0 },
+                      shadowOpacity: 0.3,
+                      shadowRadius: 8,
+                      elevation: 4,
+                    }),
                   }}
                 >
                   <Text
                     className="text-sm font-medium"
-                    style={{ color: active ? '#fff' : '#64748b' }}
+                    style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
                   >
                     {THEME_LABELS[t]}
                   </Text>

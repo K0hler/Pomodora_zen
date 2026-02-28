@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import GlassCard from './GlassCard';
 
 interface SettingsSectionProps {
   title: string;
@@ -12,9 +13,9 @@ export default function SettingsSection({ title, children }: SettingsSectionProp
       <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
         {title}
       </Text>
-      <View className="rounded-xl bg-slate-50 px-4 dark:bg-slate-800">
+      <GlassCard style={{ paddingHorizontal: 16 }}>
         {children}
-      </View>
+      </GlassCard>
     </View>
   );
 }
