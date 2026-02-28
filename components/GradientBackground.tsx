@@ -29,7 +29,9 @@ interface GradientBackgroundProps {
 
 export default function GradientBackground({ children }: GradientBackgroundProps) {
   const isDark = useIsDark();
-  const colors = isDark ? [...COLORS.gradient.dark] : [...COLORS.gradient.light];
+  const colors = isDark
+    ? ([...COLORS.gradient.dark] as [string, string, string])
+    : ([...COLORS.gradient.light] as [string, string, string]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
