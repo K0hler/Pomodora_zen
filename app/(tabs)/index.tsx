@@ -124,7 +124,7 @@ export default function TimerScreen() {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
+      className="flex-1"
       edges={['top']}
     >
       <View className="flex-1 items-center justify-between px-6 pb-8 pt-4">
@@ -134,11 +134,17 @@ export default function TimerScreen() {
             Sessions: {todaySessions}
           </Text>
           <Animated.Text
-            className="text-lg font-semibold"
+            className="text-2xl font-light"
             style={animatedModeColorStyle}
           >
             {MODE_LABELS[mode]}
           </Animated.Text>
+          <Text
+            className="text-xs font-bold uppercase tracking-widest"
+            style={{ color: isDark ? 'rgba(255,255,255,0.4)' : '#94a3b8' }}
+          >
+            Session {cycleCount + 1} of 4
+          </Text>
         </View>
 
         {/* Center: circle with time */}
@@ -148,7 +154,7 @@ export default function TimerScreen() {
             size={280}
             strokeWidth={12}
             color={modeColor}
-            trackColor={isDark ? '#334155' : '#e2e8f0'}
+            trackColor={isDark ? 'rgba(167,139,250,0.1)' : '#e2e8f0'}
           >
             {isTransitioning ? (
               <View className="items-center">
@@ -164,7 +170,8 @@ export default function TimerScreen() {
               </View>
             ) : (
               <Text
-                className="text-5xl font-light text-slate-800 dark:text-slate-100"
+                className="text-5xl font-extralight text-slate-800 dark:text-slate-100"
+                style={isDark ? { textShadowColor: 'rgba(34,211,238,0.6)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10 } : undefined}
                 accessibilityRole="text"
                 accessibilityLabel={accessibleTimeRef.current}
                 {...(Platform.OS === 'android' ? { accessibilityLiveRegion: 'polite' as const } : {})}
