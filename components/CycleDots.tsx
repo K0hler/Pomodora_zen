@@ -20,10 +20,17 @@ export default function CycleDots({
         <View
           key={i}
           style={{
-            width: 8,
-            height: 8,
-            borderRadius: 4,
+            width: 10,
+            height: 10,
+            borderRadius: 5,
             backgroundColor: i < completed ? activeColor : inactiveColor,
+            ...(i < completed && {
+              shadowColor: activeColor,
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.6,
+              shadowRadius: 6,
+              elevation: 4,
+            }),
           }}
         />
       ))}
