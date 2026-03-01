@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, Switch, useColorScheme } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
 import { getModeColor } from '@/constants/colors';
 import { useIsDark } from '@/hooks/useIsDark';
@@ -72,12 +72,13 @@ export default function SettingsScreen() {
   const setDailyGoal = useAppStore((s) => s.setDailyGoal);
 
   const isDark = useIsDark();
+  const insets = useSafeAreaInsets();
   const accentColor = getModeColor(mode);
   const isCustom = preset === 'custom';
 
   return (
     <SafeAreaView className="flex-1" edges={['top']}>
-      <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}>
         <Text className="mb-6 text-2xl font-bold text-slate-800 dark:text-slate-100">
           Settings
         </Text>
@@ -253,7 +254,6 @@ export default function SettingsScreen() {
           </View>
         </SettingsSection>
 
-        <View className="h-8" />
       </ScrollView>
     </SafeAreaView>
   );
