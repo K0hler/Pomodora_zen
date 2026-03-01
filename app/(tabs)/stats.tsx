@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
 import { useIsDark } from '@/hooks/useIsDark';
 import { getModeColor } from '@/constants/colors';
@@ -33,6 +33,7 @@ export default function StatsScreen() {
   const mode = useAppStore((s) => s.mode);
 
   const isDark = useIsDark();
+  const insets = useSafeAreaInsets();
 
   const modeColor = getModeColor(mode);
   const goalProgress = dailyGoal > 0 ? todaySessions / dailyGoal : 0;
@@ -41,7 +42,7 @@ export default function StatsScreen() {
 
   return (
     <SafeAreaView className="flex-1" edges={['top']}>
-      <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}>
         <Text className="mb-6 text-2xl font-bold text-slate-800 dark:text-slate-100">
           Stats
         </Text>
@@ -138,7 +139,6 @@ export default function StatsScreen() {
           </GlassCard>
         </View>
 
-        <View className="h-8" />
       </ScrollView>
     </SafeAreaView>
   );
