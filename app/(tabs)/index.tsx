@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Platform, AccessibilityInfo } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
   withTiming,
@@ -34,6 +34,7 @@ export default function TimerScreen() {
   const skipSession = useAppStore((s) => s.skipSession);
 
   const isDark = useIsDark();
+  const insets = useSafeAreaInsets();
 
   const modeColor = getModeColor(mode);
 
@@ -62,8 +63,8 @@ export default function TimerScreen() {
     mode === 'focus'
       ? focusDuration
       : mode === 'shortBreak'
-      ? shortBreakDuration
-      : longBreakDuration;
+        ? shortBreakDuration
+        : longBreakDuration;
 
   const progress = totalDuration > 0 ? 1 - remaining / totalDuration : 0;
   const isTransitioning = timerState === 'transitioning';
@@ -127,7 +128,7 @@ export default function TimerScreen() {
       className="flex-1"
       edges={['top']}
     >
-      <View className="flex-1 items-center justify-between px-6 pb-8 pt-4">
+      <View className="flex-1 items-center justify-between px-6 pt-4" style={{ paddingBottom: insets.bottom + 60 }}>
         {/* Top: sessions count + mode */}
         <View className="items-center gap-1">
           <Text className="text-sm text-slate-400 dark:text-slate-500">
