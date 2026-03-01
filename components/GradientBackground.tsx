@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, Image, StyleSheet, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsDark } from '@/hooks/useIsDark';
 import { COLORS } from '@/constants/colors';
@@ -29,30 +29,27 @@ interface GradientBackgroundProps {
 
 export default function GradientBackground({ children }: GradientBackgroundProps) {
   const isDark = useIsDark();
-  const colors = isDark
-    ? ([...COLORS.gradient.dark] as [string, string, string])
-    : ([...COLORS.gradient.light] as [string, string, string]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <LinearGradient
-        colors={colors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
       {isDark ? (
         <>
+          <LinearGradient
+            colors={[...COLORS.gradient.dark] as [string, string, string]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <Orb color={COLORS.orbs.one} size={250} top={-80} left={-60} />
           <Orb color={COLORS.orbs.two} size={280} top={height * 0.5} left={width - 100} />
           <Orb color={COLORS.orbs.three} size={200} top={height * 0.35} left={width * 0.3} />
         </>
       ) : (
-        <>
-          <Orb color={COLORS.orbsLight.one} size={300} top={-100} left={-80} opacity={0.3} />
-          <Orb color={COLORS.orbsLight.two} size={270} top={height * 0.55} left={width - 80} opacity={0.25} />
-          <Orb color={COLORS.orbsLight.three} size={240} top={height * 0.3} left={width * 0.25} opacity={0.22} />
-        </>
+        <Image
+          source={require('@/assets/images/light-bg.jpg')}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
       )}
       <View style={[StyleSheet.absoluteFill, { zIndex: 1 }]}>
         {children}
