@@ -6,7 +6,7 @@ import { COLORS } from '@/constants/colors';
 
 const { width, height } = Dimensions.get('window');
 
-function Orb({ color, size, top, left }: { color: string; size: number; top: number; left: number }) {
+function Orb({ color, size, top, left, opacity = 0.35 }: { color: string; size: number; top: number; left: number; opacity?: number }) {
   return (
     <View
       style={{
@@ -15,7 +15,7 @@ function Orb({ color, size, top, left }: { color: string; size: number; top: num
         height: size,
         borderRadius: size / 2,
         backgroundColor: color,
-        opacity: 0.35,
+        opacity,
         top,
         left,
       }}
@@ -41,11 +41,17 @@ export default function GradientBackground({ children }: GradientBackgroundProps
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      {isDark && (
+      {isDark ? (
         <>
           <Orb color={COLORS.orbs.one} size={250} top={-80} left={-60} />
           <Orb color={COLORS.orbs.two} size={280} top={height * 0.5} left={width - 100} />
           <Orb color={COLORS.orbs.three} size={200} top={height * 0.35} left={width * 0.3} />
+        </>
+      ) : (
+        <>
+          <Orb color={COLORS.orbsLight.one} size={280} top={-100} left={-80} opacity={0.2} />
+          <Orb color={COLORS.orbsLight.two} size={250} top={height * 0.55} left={width - 80} opacity={0.18} />
+          <Orb color={COLORS.orbsLight.three} size={220} top={height * 0.3} left={width * 0.25} opacity={0.15} />
         </>
       )}
       <View style={[StyleSheet.absoluteFill, { zIndex: 1 }]}>
