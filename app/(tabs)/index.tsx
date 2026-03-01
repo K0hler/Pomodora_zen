@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Platform, AccessibilityInfo } from 'react-native';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { View, Text, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
@@ -8,17 +8,25 @@ import Animated, {
   withSequence,
   useSharedValue,
   interpolateColor,
+  runOnJS,
+  useAnimatedReaction,
 } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import LottieView from 'lottie-react-native';
 import { useAppStore } from '@/stores/useAppStore';
 import { useIsDark } from '@/hooks/useIsDark';
 import { getModeColor } from '@/constants/colors';
-import { formatTime, formatTimeAccessible } from '@/utils/time';
-import { MODE_LABELS } from '@/types';
+import { formatTime, formatTimeAccessible, msToMinutes } from '@/utils/time';
+import { MODE_LABELS, DURATION_BOUNDS } from '@/types';
 import AnimatedCircle from '@/components/AnimatedCircle';
 import CycleDots from '@/components/CycleDots';
-import TimerControls from '@/components/TimerControls';
+import DurationWidget from '@/components/DurationWidget';
+import LottiePlayPause from '@/components/LottiePlayPause';
+import SessionCompleteOverlay from '@/components/SessionCompleteOverlay';
+import { useLongPressStop } from '@/hooks/useLongPressStop';
 
 export default function TimerScreen() {
+  // --- Store selectors ---
   const timerState = useAppStore((s) => s.timerState);
   const mode = useAppStore((s) => s.mode);
   const remaining = useAppStore((s) => s.remaining);
@@ -31,15 +39,15 @@ export default function TimerScreen() {
   const pauseTimer = useAppStore((s) => s.pauseTimer);
   const resumeTimer = useAppStore((s) => s.resumeTimer);
   const resetTimer = useAppStore((s) => s.resetTimer);
-  const skipSession = useAppStore((s) => s.skipSession);
+  const setCustomDuration = useAppStore((s) => s.setCustomDuration);
+  const _sessionJustCompleted = useAppStore((s) => s._sessionJustCompleted);
+  const clearSessionJustCompleted = useAppStore((s) => s.clearSessionJustCompleted);
 
   const isDark = useIsDark();
   const insets = useSafeAreaInsets();
-
   const modeColor = getModeColor(mode);
 
-  // Animated color transition on mode change (AC-25)
-  // Track prev/current colors to interpolate directly between them (avoids intermediate colors)
+  // --- Animated color transition on mode change ---
   const prevColorRef = useRef(modeColor);
   const [colorPair, setColorPair] = useState([modeColor, modeColor]);
   const colorProgress = useSharedValue(1);
@@ -59,6 +67,7 @@ export default function TimerScreen() {
     ),
   }));
 
+  // --- Timer progress ---
   const totalDuration =
     mode === 'focus'
       ? focusDuration
@@ -67,10 +76,14 @@ export default function TimerScreen() {
         : longBreakDuration;
 
   const progress = totalDuration > 0 ? 1 - remaining / totalDuration : 0;
+  const isIdle = timerState === 'idle';
+  const isRunning = timerState === 'running';
+  const isPaused = timerState === 'paused';
   const isTransitioning = timerState === 'transitioning';
-  const isNearEnd = timerState === 'running' && remaining < 30000 && remaining > 0;
+  const isNearEnd = isRunning && remaining < 30000 && remaining > 0;
+  const isActive = isRunning || isPaused;
 
-  // Pulse animation for near-end
+  // --- Pulse animation for near-end ---
   const pulseScale = useSharedValue(1);
 
   useEffect(() => {
@@ -78,21 +91,121 @@ export default function TimerScreen() {
       pulseScale.value = withRepeat(
         withSequence(
           withTiming(1.03, { duration: 500 }),
-          withTiming(1, { duration: 500 })
+          withTiming(1, { duration: 500 }),
         ),
         -1,
-        true
+        true,
       );
     } else {
       pulseScale.value = withTiming(1, { duration: 200 });
     }
   }, [isNearEnd]);
 
-  const pulseStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulseScale.value }],
+  // --- Long press stop hook ---
+  const { pressScale, pressColorProgress, longPressGesture } = useLongPressStop({
+    onStop: resetTimer,
+    enabled: isActive,
+  });
+
+  // --- Ring color override during long-press (Task 9) ---
+  const [ringOverride, setRingOverride] = useState<string | null>(null);
+
+  useAnimatedReaction(
+    () => pressColorProgress.value,
+    (current) => {
+      if (current > 0.5) {
+        runOnJS(setRingOverride)('#ef4444');
+      } else {
+        runOnJS(setRingOverride)(null);
+      }
+    },
+  );
+
+  // --- Combined circle scale: pulse * longPress ---
+  const combinedScaleStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.value * pressScale.value }],
   }));
 
-  // Accessibility: announce time every minute (throttled for TalkBack)
+  // --- Tap gesture ---
+  const handleTap = useCallback(() => {
+    if (isIdle || isTransitioning) {
+      startTimer();
+    } else if (isRunning) {
+      pauseTimer();
+    } else if (isPaused) {
+      resumeTimer();
+    }
+  }, [isIdle, isRunning, isPaused, isTransitioning, startTimer, pauseTimer, resumeTimer]);
+
+  const tapGesture = Gesture.Tap().onEnd(() => {
+    'worklet';
+    runOnJS(handleTap)();
+  });
+
+  const composedGesture = Gesture.Exclusive(longPressGesture, tapGesture);
+
+  // --- Hint text ---
+  const hintText =
+    isIdle || isTransitioning
+      ? 'TAP TO START'
+      : isRunning
+        ? 'TAP TO PAUSE'
+        : isPaused
+          ? 'TAP TO RESUME'
+          : '';
+
+  // --- Widget show/hide animation ---
+  const widgetOpacity = useSharedValue(isActive ? 0 : 1);
+  const widgetTranslateY = useSharedValue(isActive ? 40 : 0);
+
+  useEffect(() => {
+    if (isActive) {
+      widgetOpacity.value = withTiming(0, { duration: 300 });
+      widgetTranslateY.value = withTiming(40, { duration: 300 });
+    } else {
+      widgetOpacity.value = withTiming(1, { duration: 300 });
+      widgetTranslateY.value = withTiming(0, { duration: 300 });
+    }
+  }, [isActive]);
+
+  const widgetAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: widgetOpacity.value,
+    transform: [{ translateY: widgetTranslateY.value }],
+  }));
+
+  // --- Session complete overlay ---
+  const [showOverlay, setShowOverlay] = useState(false);
+
+  useEffect(() => {
+    if (_sessionJustCompleted) {
+      setShowOverlay(true);
+      clearSessionJustCompleted();
+    }
+  }, [_sessionJustCompleted]);
+
+  // --- Mode transition Lottie (Task 10) ---
+  const [showModeTransition, setShowModeTransition] = useState(false);
+  const prevModeForTransition = useRef(mode);
+
+  useEffect(() => {
+    if (prevModeForTransition.current !== mode) {
+      prevModeForTransition.current = mode;
+      setShowModeTransition(true);
+      const timeout = setTimeout(() => setShowModeTransition(false), 1500);
+      return () => clearTimeout(timeout);
+    }
+  }, [mode]);
+
+  // --- Duration widget values ---
+  const focusMinutes = msToMinutes(focusDuration);
+  const isLongBreakNext = cycleCount === 3;
+  const restType = isLongBreakNext ? 'longBreak' : 'shortBreak';
+  const restDuration = isLongBreakNext ? longBreakDuration : shortBreakDuration;
+  const restMinutes = msToMinutes(restDuration);
+  const restBounds = isLongBreakNext ? DURATION_BOUNDS.longBreak : DURATION_BOUNDS.shortBreak;
+  const restLabel = isLongBreakNext ? 'Long Break' : 'Short Break';
+
+  // --- Accessibility ---
   const lastAnnouncedMinute = useRef(-1);
   const accessibleTimeRef = useRef(formatTimeAccessible(remaining));
   const prevMode = useRef(mode);
@@ -113,7 +226,6 @@ export default function TimerScreen() {
     }
   }, [remaining, timerState]);
 
-  // Announce mode changes
   useEffect(() => {
     if (prevMode.current !== mode) {
       prevMode.current = mode;
@@ -123,13 +235,16 @@ export default function TimerScreen() {
     }
   }, [mode]);
 
+  // --- Ring color ---
+  const ringColor = ringOverride ?? (isDark ? '#22d3ee' : modeColor);
+
   return (
-    <SafeAreaView
-      className="flex-1"
-      edges={['top']}
-    >
-      <View className="flex-1 items-center justify-between px-6 pt-4" style={{ paddingBottom: insets.bottom + 60 }}>
-        {/* Top: sessions count + mode */}
+    <SafeAreaView className="flex-1" edges={['top']}>
+      <View
+        className="flex-1 items-center justify-between px-6 pt-4"
+        style={{ paddingBottom: insets.bottom + 60 }}
+      >
+        {/* === Top: Sessions count + mode label + session indicator === */}
         <View className="items-center gap-1">
           <Text className="text-sm text-slate-400 dark:text-slate-500">
             Sessions: {todaySessions}
@@ -148,63 +263,156 @@ export default function TimerScreen() {
           </Text>
         </View>
 
-        {/* Center: circle with time */}
-        <Animated.View style={pulseStyle} className="items-center">
-          <AnimatedCircle
-            progress={progress}
-            size={280}
-            strokeWidth={12}
-            color={isDark ? '#22d3ee' : modeColor}
-            secondaryColor={isDark ? '#a78bfa' : undefined}
-            glowColor={isDark ? 'rgba(34,211,238,0.4)' : undefined}
-            trackColor={isDark ? 'rgba(167,139,250,0.1)' : '#e2e8f0'}
-          >
-            {isTransitioning ? (
-              <View className="items-center">
-                <Text className="text-lg font-semibold text-slate-600 dark:text-slate-300">
-                  Session Complete
-                </Text>
-                <Animated.Text
-                  className="mt-1 text-base"
-                  style={animatedModeColorStyle}
-                >
-                  Ready for {MODE_LABELS[mode]}
-                </Animated.Text>
-              </View>
-            ) : (
-              <Text
-                className="text-5xl font-extralight text-slate-800 dark:text-slate-100"
-                style={isDark ? { textShadowColor: 'rgba(34,211,238,0.6)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10 } : undefined}
-                accessibilityRole="text"
-                accessibilityLabel={accessibleTimeRef.current}
-                {...(Platform.OS === 'android' ? { accessibilityLiveRegion: 'polite' as const } : {})}
-              >
-                {formatTime(remaining)}
-              </Text>
+        {/* === Center: Gesture-wrapped circle === */}
+        <GestureDetector gesture={composedGesture}>
+          <Animated.View style={combinedScaleStyle} className="items-center">
+            {/* Mode transition Lottie (behind circle) */}
+            {showModeTransition && (
+              <LottieView
+                source={require('@/assets/lottie/mode-transition.json')}
+                autoPlay
+                loop={false}
+                style={styles.modeTransitionLottie}
+              />
             )}
-          </AnimatedCircle>
 
-          {/* Cycle dots */}
-          <View className="mt-6">
-            <CycleDots
-              completed={cycleCount}
-              activeColor={modeColor}
-              inactiveColor={isDark ? '#475569' : '#cbd5e1'}
-            />
-          </View>
+            <AnimatedCircle
+              progress={progress}
+              size={280}
+              strokeWidth={12}
+              color={ringColor}
+              secondaryColor={isDark ? '#a78bfa' : undefined}
+              glowColor={isDark ? 'rgba(34,211,238,0.4)' : undefined}
+              trackColor={isDark ? 'rgba(167,139,250,0.1)' : '#e2e8f0'}
+            >
+              {isTransitioning ? (
+                <View className="items-center">
+                  <Text className="text-lg font-semibold text-slate-600 dark:text-slate-300">
+                    Session Complete
+                  </Text>
+                  <Animated.Text
+                    className="mt-1 text-base"
+                    style={animatedModeColorStyle}
+                  >
+                    Ready for {MODE_LABELS[mode]}
+                  </Animated.Text>
+                </View>
+              ) : (
+                <View className="items-center">
+                  <Text
+                    className="text-5xl font-extralight text-slate-800 dark:text-slate-100"
+                    style={
+                      isDark
+                        ? {
+                            textShadowColor: 'rgba(34,211,238,0.6)',
+                            textShadowOffset: { width: 0, height: 0 },
+                            textShadowRadius: 10,
+                          }
+                        : undefined
+                    }
+                    accessibilityRole="text"
+                    accessibilityLabel={accessibleTimeRef.current}
+                    {...(Platform.OS === 'android'
+                      ? { accessibilityLiveRegion: 'polite' as const }
+                      : {})}
+                  >
+                    {formatTime(remaining)}
+                  </Text>
+
+                  {/* Play/Pause Lottie icon */}
+                  <View className="mt-3">
+                    <LottiePlayPause
+                      isPlaying={isRunning}
+                      size={40}
+                      colorFilters={[
+                        {
+                          keypath: '**',
+                          color: isDark ? '#e2e8f0' : '#475569',
+                        },
+                      ]}
+                    />
+                  </View>
+
+                  {/* Hint text */}
+                  <Text
+                    className="mt-2 text-xs font-bold uppercase tracking-widest"
+                    style={{
+                      color: isDark ? 'rgba(255,255,255,0.35)' : '#94a3b8',
+                    }}
+                  >
+                    {hintText}
+                  </Text>
+                </View>
+              )}
+            </AnimatedCircle>
+
+            {/* Cycle dots */}
+            <View className="mt-6">
+              <CycleDots
+                completed={cycleCount}
+                activeColor={modeColor}
+                inactiveColor={isDark ? '#475569' : '#cbd5e1'}
+              />
+            </View>
+          </Animated.View>
+        </GestureDetector>
+
+        {/* === Bottom: Duration widgets (animated show/hide) === */}
+        <Animated.View
+          style={widgetAnimatedStyle}
+          className="w-full gap-3"
+          pointerEvents={isActive ? 'none' : 'auto'}
+        >
+          <DurationWidget
+            title="Focus Duration"
+            valueMinutes={focusMinutes}
+            min={DURATION_BOUNDS.focus.min}
+            max={DURATION_BOUNDS.focus.max}
+            step={DURATION_BOUNDS.focus.step}
+            onIncrement={() =>
+              setCustomDuration('focus', focusMinutes + DURATION_BOUNDS.focus.step)
+            }
+            onDecrement={() =>
+              setCustomDuration('focus', focusMinutes - DURATION_BOUNDS.focus.step)
+            }
+            disabled={isActive}
+            accentColor={getModeColor('focus')}
+          />
+
+          <DurationWidget
+            title="Rest Duration"
+            subtitle={restLabel}
+            valueMinutes={restMinutes}
+            min={restBounds.min}
+            max={restBounds.max}
+            step={restBounds.step}
+            onIncrement={() =>
+              setCustomDuration(restType, restMinutes + restBounds.step)
+            }
+            onDecrement={() =>
+              setCustomDuration(restType, restMinutes - restBounds.step)
+            }
+            disabled={isActive}
+            accentColor={getModeColor(isLongBreakNext ? 'longBreak' : 'shortBreak')}
+          />
         </Animated.View>
-
-        {/* Bottom: controls */}
-        <TimerControls
-          timerState={timerState}
-          accentColor={modeColor}
-          onStart={startTimer}
-          onPause={pauseTimer}
-          onResume={resumeTimer}
-          onReset={resetTimer}
-          onSkip={skipSession}
-        />
       </View>
+
+      {/* Session complete confetti overlay */}
+      <SessionCompleteOverlay
+        visible={showOverlay}
+        onFinish={() => setShowOverlay(false)}
+      />
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  modeTransitionLottie: {
+    position: 'absolute',
+    width: 320,
+    height: 320,
+    opacity: 0.6,
+    zIndex: -1,
+  },
+});
