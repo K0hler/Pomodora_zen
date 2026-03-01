@@ -70,7 +70,7 @@ export default function RootLayout() {
 
   return (
     <GradientBackground>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
         <Stack.Screen name="(tabs)" />
       </Stack>
       <StatusBar style="auto" />
