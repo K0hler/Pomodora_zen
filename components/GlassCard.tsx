@@ -32,9 +32,16 @@ export default function GlassCard({
       style={[
         {
           borderRadius: 16,
-          overflow: 'hidden',
+          overflow: 'hidden' as const,
           borderWidth: 1,
           borderColor: glass.border,
+          ...(!isDark && {
+            shadowColor: '#6366f1',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.08,
+            shadowRadius: 12,
+            elevation: 3,
+          }),
         },
         activeGlow && {
           shadowColor: glowColor ?? defaultGlow,
