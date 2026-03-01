@@ -20,7 +20,7 @@ export const COLORS = {
 
   // Background gradients
   gradient: {
-    light: ['#a5b4fc', '#c7d2fe', '#99f6e4'] as const,
+    light: ['#a7f3d0', '#99f6e4', '#b2f5ea'] as const,
     dark: ['#1e1b4b', '#0f172a', '#020617'] as const,
   },
 
@@ -33,9 +33,9 @@ export const COLORS = {
 
   // Orb colors (light mode floating blurred circles)
   orbsLight: {
-    one: '#818cf8',     // indigo-400
-    two: '#a78bfa',     // violet-400
-    three: '#5eead4',   // teal-300
+    one: '#6ee7b7',     // emerald-300
+    two: '#5eead4',     // teal-300
+    three: '#d9f99d',   // lime-200
   },
 
   // Glass card
