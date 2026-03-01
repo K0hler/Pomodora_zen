@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import { useColorScheme as useNWColorScheme } from 'nativewind';
 import { View, ActivityIndicator, Text } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAppStore } from '@/stores/useAppStore';
 import { useTimer } from '@/hooks/useTimer';
 import { requestPermissions } from '@/hooks/useNotifications';
@@ -59,21 +60,25 @@ export default function RootLayout() {
 
   if (!isReady) {
     return (
-      <GradientBackground>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#30e8c9" />
-          <Text className="mt-4 text-slate-500">Loading...</Text>
-        </View>
-      </GradientBackground>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <GradientBackground>
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" color="#30e8c9" />
+            <Text className="mt-4 text-slate-500">Loading...</Text>
+          </View>
+        </GradientBackground>
+      </GestureHandlerRootView>
     );
   }
 
   return (
-    <GradientBackground>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
-        <Stack.Screen name="(tabs)" />
-      </Stack>
-      <StatusBar style="auto" />
-    </GradientBackground>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <GradientBackground>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+        <StatusBar style="auto" />
+      </GradientBackground>
+    </GestureHandlerRootView>
   );
 }
