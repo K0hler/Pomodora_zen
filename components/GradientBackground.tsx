@@ -49,9 +49,9 @@ export default function GradientBackground({ children }: GradientBackgroundProps
         </>
       ) : (
         <>
-          <Orb color={COLORS.orbsLight.one} size={280} top={-100} left={-80} opacity={0.2} />
-          <Orb color={COLORS.orbsLight.two} size={250} top={height * 0.55} left={width - 80} opacity={0.18} />
-          <Orb color={COLORS.orbsLight.three} size={220} top={height * 0.3} left={width * 0.25} opacity={0.15} />
+          <Orb color={COLORS.orbsLight.one} size={300} top={-100} left={-80} opacity={0.3} />
+          <Orb color={COLORS.orbsLight.two} size={270} top={height * 0.55} left={width - 80} opacity={0.25} />
+          <Orb color={COLORS.orbsLight.three} size={240} top={height * 0.3} left={width * 0.25} opacity={0.22} />
         </>
       )}
       <View style={[StyleSheet.absoluteFill, { zIndex: 1 }]}>

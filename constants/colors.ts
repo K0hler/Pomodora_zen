@@ -20,7 +20,7 @@ export const COLORS = {
 
   // Background gradients
   gradient: {
-    light: ['#c7d2fe', '#e0e7ff', '#d5f5f1'] as const,
+    light: ['#a5b4fc', '#c7d2fe', '#99f6e4'] as const,
     dark: ['#1e1b4b', '#0f172a', '#020617'] as const,
   },
 
@@ -33,16 +33,16 @@ export const COLORS = {
 
   // Orb colors (light mode floating blurred circles)
   orbsLight: {
-    one: '#a5b4fc',     // indigo-300
-    two: '#c4b5fd',     // violet-300
-    three: '#99f6e4',   // teal-200
+    one: '#818cf8',     // indigo-400
+    two: '#a78bfa',     // violet-400
+    three: '#5eead4',   // teal-300
   },
 
   // Glass card
   glass: {
     light: {
       background: 'rgba(255,255,255,0.55)',
-      border: 'rgba(99,102,241,0.15)',
+      border: 'rgba(255,255,255,0.6)',
       intensity: 20,
     },
     dark: {
@@ -65,7 +65,7 @@ export const COLORS = {
   // Misc
   muted: '#94a3b8',
   border: {
-    light: 'rgba(99,102,241,0.12)',
+    light: 'rgba(255,255,255,0.5)',
     dark: 'rgba(255,255,255,0.08)',
   },
   tabBar: {
