@@ -10,7 +10,7 @@ interface SettingsSectionProps {
 export default function SettingsSection({ title, children }: SettingsSectionProps) {
   return (
     <View className="mb-6">
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">
         {title}
       </Text>
       <GlassCard style={{ paddingHorizontal: 16 }}>

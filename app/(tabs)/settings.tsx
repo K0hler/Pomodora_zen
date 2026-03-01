@@ -97,7 +97,7 @@ export default function SettingsScreen() {
                 style={{
                   backgroundColor: active ? `${accentColor}33` : 'transparent',
                   borderWidth: 1,
-                  borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                  borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
                   ...(active && {
                     shadowColor: accentColor,
                     shadowOffset: { width: 0, height: 0 },
@@ -109,7 +109,7 @@ export default function SettingsScreen() {
               >
                 <Text
                   className="text-sm font-medium"
-                  style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
+                  style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
                 >
                   {PRESET_LABELS[p]}
                 </Text>
@@ -177,7 +177,7 @@ export default function SettingsScreen() {
                     style={{
                       backgroundColor: active ? `${accentColor}33` : 'transparent',
                       borderWidth: 1,
-                      borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                      borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
                       ...(active && {
                         shadowColor: accentColor,
                         shadowOffset: { width: 0, height: 0 },
@@ -189,7 +189,7 @@ export default function SettingsScreen() {
                   >
                     <Text
                       className="text-sm"
-                      style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
+                      style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
                     >
                       {SOUND_LABELS[s]}
                     </Text>
@@ -232,7 +232,7 @@ export default function SettingsScreen() {
                   style={{
                     backgroundColor: active ? `${accentColor}33` : 'transparent',
                     borderWidth: 1,
-                    borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8',
+                    borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
                     ...(active && {
                       shadowColor: accentColor,
                       shadowOffset: { width: 0, height: 0 },
@@ -244,7 +244,7 @@ export default function SettingsScreen() {
                 >
                   <Text
                     className="text-sm font-medium"
-                    style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#64748b') }}
+                    style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
                   >
                     {THEME_LABELS[t]}
                   </Text>

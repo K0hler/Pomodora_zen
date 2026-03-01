@@ -142,7 +142,7 @@ export default function TimerScreen() {
           </Animated.Text>
           <Text
             className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: isDark ? 'rgba(255,255,255,0.4)' : '#94a3b8' }}
+            style={{ color: isDark ? 'rgba(255,255,255,0.4)' : '#64748b' }}
           >
             Session {cycleCount + 1} of 4
           </Text>

@@ -89,7 +89,7 @@ export default function StatsScreen() {
 
         {/* This Week - Bar Chart */}
         <View className="mb-8">
-          <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">
             This Week
           </Text>
           <GlassCard style={{ padding: 20 }}>
@@ -111,7 +111,7 @@ export default function StatsScreen() {
                         borderRadius: 5,
                         backgroundColor: isToday
                           ? modeColor
-                          : isDark ? 'rgba(255,255,255,0.15)' : `${modeColor}40`,
+                          : isDark ? 'rgba(255,255,255,0.15)' : `${modeColor}70`,
                         ...(isToday && {
                           shadowColor: modeColor,
                           shadowOffset: { width: 0, height: 0 },
@@ -127,7 +127,7 @@ export default function StatsScreen() {
                         fontWeight: '700',
                         color: isToday
                           ? (isDark ? '#fff' : modeColor)
-                          : (isDark ? 'rgba(255,255,255,0.3)' : '#94a3b8'),
+                          : (isDark ? 'rgba(255,255,255,0.3)' : '#64748b'),
                       }}
                     >
                       {isToday ? 'Today' : dayLabel}
