@@ -15,7 +15,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: 'transparent' },
-        tabBarActiveTintColor: isDark ? COLORS.primary.dark : COLORS.primary.light,
+        tabBarActiveTintColor: activeTintColor,
         tabBarInactiveTintColor: COLORS.muted,
         tabBarStyle: {
           backgroundColor: isDark ? COLORS.tabBar.dark : COLORS.tabBar.light,
