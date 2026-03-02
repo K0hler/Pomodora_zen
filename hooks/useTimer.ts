@@ -73,9 +73,10 @@ export function useTimer(): void {
     };
   }, [_hasHydrated]);
 
-  // Session completion side effects (sound, haptics, cancel notification)
+  // Single consumer of _sessionJustCompleted — clear immediately, then fire async side effects
   useEffect(() => {
     if (!_sessionJustCompleted) return;
+    clearSessionJustCompleted();
 
     (async () => {
       await cancelScheduled();
@@ -85,7 +86,6 @@ export function useTimer(): void {
       if (vibrationEnabled) {
         await fireHaptics();
       }
-      clearSessionJustCompleted();
     })();
   }, [_sessionJustCompleted]);
 

@@ -41,7 +41,6 @@ export default function TimerScreen() {
   const resetTimer = useAppStore((s) => s.resetTimer);
   const setCustomDuration = useAppStore((s) => s.setCustomDuration);
   const _sessionJustCompleted = useAppStore((s) => s._sessionJustCompleted);
-  const clearSessionJustCompleted = useAppStore((s) => s.clearSessionJustCompleted);
 
   const isDark = useIsDark();
   const insets = useSafeAreaInsets();
@@ -179,10 +178,10 @@ export default function TimerScreen() {
   // --- Session complete overlay ---
   const [showOverlay, setShowOverlay] = useState(false);
 
+  // Overlay trigger — clearing is handled exclusively by useTimer
   useEffect(() => {
     if (_sessionJustCompleted) {
       setShowOverlay(true);
-      clearSessionJustCompleted();
     }
   }, [_sessionJustCompleted]);
 
