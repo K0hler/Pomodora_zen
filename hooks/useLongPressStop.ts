@@ -54,16 +54,6 @@ export function useLongPressStop({
     onStop();
   }, [onStop, clearHapticPulse]);
 
-  // Stable refs for gesture callbacks (avoid gesture recreation on every render)
-  const startHapticPulseRef = useRef(startHapticPulse);
-  startHapticPulseRef.current = startHapticPulse;
-
-  const handleStopRef = useRef(handleStop);
-  handleStopRef.current = handleStop;
-
-  const clearHapticPulseRef = useRef(clearHapticPulse);
-  clearHapticPulseRef.current = clearHapticPulse;
-
   // Cleanup haptic interval on unmount
   useEffect(() => {
     return () => {
@@ -89,12 +79,12 @@ export function useLongPressStop({
           pressColorProgress.value = withTiming(1, {
             duration: LONG_PRESS_DURATION,
           });
-          runOnJS(startHapticPulseRef.current)();
+          runOnJS(startHapticPulse)();
         })
         .onEnd(() => {
           "worklet";
           isLongPressing.value = false;
-          runOnJS(handleStopRef.current)();
+          runOnJS(handleStop)();
           pressScale.value = withTiming(1, { duration: 300 });
           pressColorProgress.value = withTiming(0, { duration: 300 });
         })
@@ -102,7 +92,7 @@ export function useLongPressStop({
           "worklet";
           if (!success) {
             isLongPressing.value = false;
-            runOnJS(clearHapticPulseRef.current)();
+            runOnJS(clearHapticPulse)();
             pressScale.value = withTiming(1, { duration: 200 });
             pressColorProgress.value = withTiming(0, { duration: 200 });
           }

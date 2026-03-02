@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { View, Text, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -35,9 +35,6 @@ export default function TimerScreen() {
   const focusDuration = useAppStore((s) => s.focusDuration);
   const shortBreakDuration = useAppStore((s) => s.shortBreakDuration);
   const longBreakDuration = useAppStore((s) => s.longBreakDuration);
-  const startTimer = useAppStore((s) => s.startTimer);
-  const pauseTimer = useAppStore((s) => s.pauseTimer);
-  const resumeTimer = useAppStore((s) => s.resumeTimer);
   const resetTimer = useAppStore((s) => s.resetTimer);
   const setCustomDuration = useAppStore((s) => s.setCustomDuration);
   const _sessionJustCompleted = useAppStore((s) => s._sessionJustCompleted);
@@ -129,24 +126,20 @@ export default function TimerScreen() {
   }));
 
   // --- Tap gesture ---
-  const handleTap = useCallback(() => {
-    if (isIdle || isTransitioning) {
-      startTimer();
-    } else if (isRunning) {
-      pauseTimer();
-    } else if (isPaused) {
-      resumeTimer();
-    }
-  }, [isIdle, isRunning, isPaused, isTransitioning, startTimer, pauseTimer, resumeTimer]);
-
-  // Stable ref so tapGesture doesn't recreate on every timerState change
-  const handleTapRef = useRef(handleTap);
-  handleTapRef.current = handleTap;
-
+  // Read store directly to avoid ref-freezing in worklets (Reanimated freezes captured refs)
   const tapGesture = useMemo(
     () => Gesture.Tap().onEnd(() => {
       'worklet';
-      runOnJS(handleTapRef.current)();
+      runOnJS(() => {
+        const s = useAppStore.getState();
+        if (s.timerState === 'idle' || s.timerState === 'transitioning') {
+          s.startTimer();
+        } else if (s.timerState === 'running') {
+          s.pauseTimer();
+        } else if (s.timerState === 'paused') {
+          s.resumeTimer();
+        }
+      })();
     }),
     [],
   );
@@ -167,8 +160,8 @@ export default function TimerScreen() {
           : '';
 
   // --- Widget show/hide animation ---
-  const widgetOpacity = useSharedValue(isActive ? 0 : 1);
-  const widgetTranslateY = useSharedValue(isActive ? 40 : 0);
+  const widgetOpacity = useSharedValue(shouldHideWidgets ? 0 : 1);
+  const widgetTranslateY = useSharedValue(shouldHideWidgets ? 40 : 0);
 
   useEffect(() => {
     if (shouldHideWidgets) {
