@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { View, Text, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -139,12 +139,22 @@ export default function TimerScreen() {
     }
   }, [isIdle, isRunning, isPaused, isTransitioning, startTimer, pauseTimer, resumeTimer]);
 
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    'worklet';
-    runOnJS(handleTap)();
-  });
+  // Stable ref so tapGesture doesn't recreate on every timerState change
+  const handleTapRef = useRef(handleTap);
+  handleTapRef.current = handleTap;
 
-  const composedGesture = Gesture.Exclusive(longPressGesture, tapGesture);
+  const tapGesture = useMemo(
+    () => Gesture.Tap().onEnd(() => {
+      'worklet';
+      runOnJS(handleTapRef.current)();
+    }),
+    [],
+  );
+
+  const composedGesture = useMemo(
+    () => Gesture.Exclusive(longPressGesture, tapGesture),
+    [longPressGesture, tapGesture],
+  );
 
   // --- Hint text ---
   const hintText =

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Gesture, GestureType } from "react-native-gesture-handler";
 import {
   SharedValue,
   useSharedValue,
   withTiming,
-  cancelAnimation,
   runOnJS,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
@@ -55,12 +54,15 @@ export function useLongPressStop({
     onStop();
   }, [onStop, clearHapticPulse]);
 
-  const resetAnimations = useCallback((duration: number) => {
-    cancelAnimation(pressScale);
-    cancelAnimation(pressColorProgress);
-    pressScale.value = withTiming(1, { duration });
-    pressColorProgress.value = withTiming(0, { duration });
-  }, [pressScale, pressColorProgress]);
+  // Stable refs for gesture callbacks (avoid gesture recreation on every render)
+  const startHapticPulseRef = useRef(startHapticPulse);
+  startHapticPulseRef.current = startHapticPulse;
+
+  const handleStopRef = useRef(handleStop);
+  handleStopRef.current = handleStop;
+
+  const clearHapticPulseRef = useRef(clearHapticPulse);
+  clearHapticPulseRef.current = clearHapticPulse;
 
   // Cleanup haptic interval on unmount
   useEffect(() => {
@@ -72,37 +74,41 @@ export function useLongPressStop({
     };
   }, []);
 
-  const longPressGesture = Gesture.LongPress()
-    .minDuration(LONG_PRESS_DURATION)
-    .enabled(enabled)
-    .onBegin(() => {
-      "worklet";
-      isLongPressing.value = true;
-      pressScale.value = withTiming(SHRINK_SCALE, {
-        duration: LONG_PRESS_DURATION,
-      });
-      pressColorProgress.value = withTiming(1, {
-        duration: LONG_PRESS_DURATION,
-      });
-      runOnJS(startHapticPulse)();
-    })
-    .onEnd(() => {
-      "worklet";
-      isLongPressing.value = false;
-      runOnJS(handleStop)();
-      // Animate back to normal
-      pressScale.value = withTiming(1, { duration: 300 });
-      pressColorProgress.value = withTiming(0, { duration: 300 });
-    })
-    .onFinalize((_event, success) => {
-      "worklet";
-      if (!success) {
-        isLongPressing.value = false;
-        runOnJS(clearHapticPulse)();
-        pressScale.value = withTiming(1, { duration: 200 });
-        pressColorProgress.value = withTiming(0, { duration: 200 });
-      }
-    });
+  // Memoize gesture — only recreate when enabled changes
+  const longPressGesture = useMemo(
+    () =>
+      Gesture.LongPress()
+        .minDuration(LONG_PRESS_DURATION)
+        .enabled(enabled)
+        .onBegin(() => {
+          "worklet";
+          isLongPressing.value = true;
+          pressScale.value = withTiming(SHRINK_SCALE, {
+            duration: LONG_PRESS_DURATION,
+          });
+          pressColorProgress.value = withTiming(1, {
+            duration: LONG_PRESS_DURATION,
+          });
+          runOnJS(startHapticPulseRef.current)();
+        })
+        .onEnd(() => {
+          "worklet";
+          isLongPressing.value = false;
+          runOnJS(handleStopRef.current)();
+          pressScale.value = withTiming(1, { duration: 300 });
+          pressColorProgress.value = withTiming(0, { duration: 300 });
+        })
+        .onFinalize((_event, success) => {
+          "worklet";
+          if (!success) {
+            isLongPressing.value = false;
+            runOnJS(clearHapticPulseRef.current)();
+            pressScale.value = withTiming(1, { duration: 200 });
+            pressColorProgress.value = withTiming(0, { duration: 200 });
+          }
+        }),
+    [enabled],
+  );
 
   return {
     pressScale,
