@@ -32,15 +32,11 @@ export default function GlassCard({
       style={[
         {
           borderRadius: 16,
-          overflow: 'hidden' as const,
-          borderWidth: 1,
-          borderColor: glass.border,
           ...(!isDark && {
             shadowColor: '#6366f1',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.08,
             shadowRadius: 12,
-            elevation: 3,
           }),
         },
         activeGlow && {
@@ -48,15 +44,16 @@ export default function GlassCard({
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: 1,
           shadowRadius: 15,
-          elevation: 8,
         },
         style,
       ]}
     >
-      <BlurView intensity={blurIntensity} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: glass.background }]} />
-      <View style={{ position: 'relative' }}>
-        {children}
+      <View style={{ borderRadius: 16, overflow: 'hidden' as const }}>
+        <BlurView intensity={blurIntensity} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: glass.background }]} />
+        <View style={{ position: 'relative' }}>
+          {children}
+        </View>
       </View>
     </View>
   );

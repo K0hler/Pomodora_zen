@@ -94,30 +94,7 @@ export default function DurationWidget({
         </View>
 
         {/* Right side: stepper buttons */}
-        <View style={{ flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-          <Pressable
-            onPress={canIncrease ? onIncrement : undefined}
-            disabled={!canIncrease}
-            accessibilityLabel={`Increase ${title}`}
-            accessibilityRole="button"
-            style={{
-              width: 40,
-              height: 40,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 12,
-              backgroundColor: canIncrease ? `${accentColor}25` : 'rgba(148,163,184,0.1)',
-              borderWidth: 1,
-              borderColor: canIncrease ? `${accentColor}4D` : 'rgba(148,163,184,0.15)',
-            }}
-          >
-            <Ionicons
-              name="add"
-              size={22}
-              color={canIncrease ? accentColor : mutedColor}
-            />
-          </Pressable>
-
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Pressable
             onPress={canDecrease ? onDecrement : undefined}
             disabled={!canDecrease}
@@ -128,16 +105,47 @@ export default function DurationWidget({
               height: 40,
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: 12,
-              backgroundColor: canDecrease ? `${accentColor}25` : 'rgba(148,163,184,0.1)',
-              borderWidth: 1,
-              borderColor: canDecrease ? `${accentColor}4D` : 'rgba(148,163,184,0.15)',
+              borderRadius: 20,
+              backgroundColor: canDecrease
+                ? (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.85)')
+                : 'rgba(148,163,184,0.08)',
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: canDecrease ? 0.08 : 0,
+              shadowRadius: 4,
             }}
           >
             <Ionicons
               name="remove"
               size={22}
-              color={canDecrease ? accentColor : mutedColor}
+              color={canDecrease ? (isDark ? '#cbd5e1' : '#475569') : mutedColor}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={canIncrease ? onIncrement : undefined}
+            disabled={!canIncrease}
+            accessibilityLabel={`Increase ${title}`}
+            accessibilityRole="button"
+            style={{
+              width: 40,
+              height: 40,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 20,
+              backgroundColor: canIncrease
+                ? (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.85)')
+                : 'rgba(148,163,184,0.08)',
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: canIncrease ? 0.08 : 0,
+              shadowRadius: 4,
+            }}
+          >
+            <Ionicons
+              name="add"
+              size={22}
+              color={canIncrease ? (isDark ? '#cbd5e1' : '#475569') : mutedColor}
             />
           </Pressable>
         </View>
