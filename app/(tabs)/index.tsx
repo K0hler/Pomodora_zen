@@ -83,6 +83,9 @@ export default function TimerScreen() {
   const isNearEnd = isRunning && remaining < 30000 && remaining > 0;
   const isActive = isRunning || isPaused;
 
+  // Hide duration widgets when timer is active OR transitioning between sessions
+  const shouldHideWidgets = isActive || isTransitioning;
+
   // --- Pulse animation for near-end ---
   const pulseScale = useSharedValue(1);
 
@@ -159,14 +162,14 @@ export default function TimerScreen() {
   const widgetTranslateY = useSharedValue(isActive ? 40 : 0);
 
   useEffect(() => {
-    if (isActive) {
+    if (shouldHideWidgets) {
       widgetOpacity.value = withTiming(0, { duration: 300 });
       widgetTranslateY.value = withTiming(40, { duration: 300 });
     } else {
       widgetOpacity.value = withTiming(1, { duration: 300 });
       widgetTranslateY.value = withTiming(0, { duration: 300 });
     }
-  }, [isActive]);
+  }, [shouldHideWidgets]);
 
   const widgetAnimatedStyle = useAnimatedStyle(() => ({
     opacity: widgetOpacity.value,
@@ -363,7 +366,7 @@ export default function TimerScreen() {
         <Animated.View
           style={widgetAnimatedStyle}
           className="w-full gap-3"
-          pointerEvents={isIdle ? 'auto' : 'none'}
+          pointerEvents={shouldHideWidgets ? 'none' : 'auto'}
         >
           <DurationWidget
             title="Focus Duration"
