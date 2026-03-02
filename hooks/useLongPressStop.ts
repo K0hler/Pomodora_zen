@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Gesture, GestureType } from "react-native-gesture-handler";
 import {
   SharedValue,
@@ -72,43 +72,37 @@ export function useLongPressStop({
     };
   }, []);
 
-  // BUG-6: мемоизируем жест — таймер-экран рендерится каждую секунду,
-  // без useMemo жест будет перерегистрирован во время долгого нажатия, что может отменить жест.
-  const longPressGesture = useMemo(
-    () =>
-      Gesture.LongPress()
-        .minDuration(LONG_PRESS_DURATION)
-        .enabled(enabled)
-        .onBegin(() => {
-          "worklet";
-          isLongPressing.value = true;
-          pressScale.value = withTiming(SHRINK_SCALE, {
-            duration: LONG_PRESS_DURATION,
-          });
-          pressColorProgress.value = withTiming(1, {
-            duration: LONG_PRESS_DURATION,
-          });
-          runOnJS(startHapticPulse)();
-        })
-        .onEnd(() => {
-          "worklet";
-          isLongPressing.value = false;
-          runOnJS(handleStop)();
-          // Animate back to normal
-          pressScale.value = withTiming(1, { duration: 300 });
-          pressColorProgress.value = withTiming(0, { duration: 300 });
-        })
-        .onFinalize((_event, success) => {
-          "worklet";
-          if (!success) {
-            isLongPressing.value = false;
-            runOnJS(clearHapticPulse)();
-            pressScale.value = withTiming(1, { duration: 200 });
-            pressColorProgress.value = withTiming(0, { duration: 200 });
-          }
-        }),
-    [enabled, startHapticPulse, handleStop, clearHapticPulse],
-  );
+  const longPressGesture = Gesture.LongPress()
+    .minDuration(LONG_PRESS_DURATION)
+    .enabled(enabled)
+    .onBegin(() => {
+      "worklet";
+      isLongPressing.value = true;
+      pressScale.value = withTiming(SHRINK_SCALE, {
+        duration: LONG_PRESS_DURATION,
+      });
+      pressColorProgress.value = withTiming(1, {
+        duration: LONG_PRESS_DURATION,
+      });
+      runOnJS(startHapticPulse)();
+    })
+    .onEnd(() => {
+      "worklet";
+      isLongPressing.value = false;
+      runOnJS(handleStop)();
+      // Animate back to normal
+      pressScale.value = withTiming(1, { duration: 300 });
+      pressColorProgress.value = withTiming(0, { duration: 300 });
+    })
+    .onFinalize((_event, success) => {
+      "worklet";
+      if (!success) {
+        isLongPressing.value = false;
+        runOnJS(clearHapticPulse)();
+        pressScale.value = withTiming(1, { duration: 200 });
+        pressColorProgress.value = withTiming(0, { duration: 200 });
+      }
+    });
 
   return {
     pressScale,

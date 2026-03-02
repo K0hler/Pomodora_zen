@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { View, Text, Pressable, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { View, Text, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
@@ -39,9 +39,9 @@ export default function TimerScreen() {
   const pauseTimer = useAppStore((s) => s.pauseTimer);
   const resumeTimer = useAppStore((s) => s.resumeTimer);
   const resetTimer = useAppStore((s) => s.resetTimer);
-  const skipSession = useAppStore((s) => s.skipSession);
   const setCustomDuration = useAppStore((s) => s.setCustomDuration);
   const _sessionJustCompleted = useAppStore((s) => s._sessionJustCompleted);
+  const clearSessionJustCompleted = useAppStore((s) => s.clearSessionJustCompleted);
 
   const isDark = useIsDark();
   const insets = useSafeAreaInsets();
@@ -82,8 +82,6 @@ export default function TimerScreen() {
   const isTransitioning = timerState === 'transitioning';
   const isNearEnd = isRunning && remaining < 30000 && remaining > 0;
   const isActive = isRunning || isPaused;
-  // BUG-1: скрывать виджеты и во время transitioning
-  const shouldHideWidgets = isActive || isTransitioning;
 
   // --- Pulse animation for near-end ---
   const pulseScale = useSharedValue(1);
@@ -139,19 +137,12 @@ export default function TimerScreen() {
     }
   }, [isIdle, isRunning, isPaused, isTransitioning, startTimer, pauseTimer, resumeTimer]);
 
-  // BUG-6: мемоизируем жесты, чтобы не пересоздавать каждый рендер (таймер тикает каждую секунду)
-  const tapGesture = useMemo(
-    () => Gesture.Tap().onEnd(() => {
-      'worklet';
-      runOnJS(handleTap)();
-    }),
-    [handleTap],
-  );
+  const tapGesture = Gesture.Tap().onEnd(() => {
+    'worklet';
+    runOnJS(handleTap)();
+  });
 
-  const composedGesture = useMemo(
-    () => Gesture.Exclusive(longPressGesture, tapGesture),
-    [longPressGesture, tapGesture],
-  );
+  const composedGesture = Gesture.Exclusive(longPressGesture, tapGesture);
 
   // --- Hint text ---
   const hintText =
@@ -167,16 +158,15 @@ export default function TimerScreen() {
   const widgetOpacity = useSharedValue(isActive ? 0 : 1);
   const widgetTranslateY = useSharedValue(isActive ? 40 : 0);
 
-  // BUG-1: используем shouldHideWidgets вместо isActive
   useEffect(() => {
-    if (shouldHideWidgets) {
+    if (isActive) {
       widgetOpacity.value = withTiming(0, { duration: 300 });
       widgetTranslateY.value = withTiming(40, { duration: 300 });
     } else {
       widgetOpacity.value = withTiming(1, { duration: 300 });
       widgetTranslateY.value = withTiming(0, { duration: 300 });
     }
-  }, [shouldHideWidgets]);
+  }, [isActive]);
 
   const widgetAnimatedStyle = useAnimatedStyle(() => ({
     opacity: widgetOpacity.value,
@@ -186,11 +176,10 @@ export default function TimerScreen() {
   // --- Session complete overlay ---
   const [showOverlay, setShowOverlay] = useState(false);
 
-  // BUG-4: убраем clearSessionJustCompleted отсюда — очистка выполняется только в useTimer.ts,
-  // чтобы избежать race condition (два consumer'а, очищающих флаг независимо).
   useEffect(() => {
     if (_sessionJustCompleted) {
       setShowOverlay(true);
+      clearSessionJustCompleted();
     }
   }, [_sessionJustCompleted]);
 
@@ -317,10 +306,10 @@ export default function TimerScreen() {
                     style={
                       isDark
                         ? {
-                          textShadowColor: 'rgba(34,211,238,0.6)',
-                          textShadowOffset: { width: 0, height: 0 },
-                          textShadowRadius: 10,
-                        }
+                            textShadowColor: 'rgba(34,211,238,0.6)',
+                            textShadowOffset: { width: 0, height: 0 },
+                            textShadowRadius: 10,
+                          }
                         : undefined
                     }
                     accessibilityRole="text"
@@ -367,45 +356,14 @@ export default function TimerScreen() {
                 inactiveColor={isDark ? '#475569' : '#cbd5e1'}
               />
             </View>
-
-            {/* BUG-3: кнопка Skip Session — показывается только когда таймер активен */}
-            {isActive && (
-              <Pressable
-                onPress={skipSession}
-                accessibilityRole="button"
-                accessibilityLabel="Пропустить сессию"
-                style={{
-                  marginTop: 16,
-                  paddingHorizontal: 16,
-                  paddingVertical: 6,
-                  borderRadius: 20,
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 11,
-                    fontWeight: '600',
-                    letterSpacing: 1.5,
-                    textTransform: 'uppercase',
-                    color: isDark ? 'rgba(255,255,255,0.35)' : '#94a3b8',
-                  }}
-                >
-                  Skip
-                </Text>
-              </Pressable>
-            )}
           </Animated.View>
         </GestureDetector>
 
         {/* === Bottom: Duration widgets (animated show/hide) === */}
-        {/* BUG-1: pointerEvents зависит от shouldHideWidgets, а не только isIdle */}
         <Animated.View
           style={widgetAnimatedStyle}
           className="w-full gap-3"
-          pointerEvents={shouldHideWidgets ? 'none' : 'auto'}
+          pointerEvents={isIdle ? 'auto' : 'none'}
         >
           <DurationWidget
             title="Focus Duration"

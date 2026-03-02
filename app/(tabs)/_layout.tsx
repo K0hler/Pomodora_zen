@@ -15,7 +15,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: 'transparent' },
-        // BUG-7: \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u043c \u0446\u0432\u0435\u0442 \u0442\u0435\u043a\u0443\u0449\u0435\u0433\u043e \u0440\u0435\u0436\u0438\u043c\u0430 (focus=indigo, shortBreak=green, longBreak=teal)\n        tabBarActiveTintColor: activeTintColor,
+        tabBarActiveTintColor: isDark ? COLORS.primary.dark : COLORS.primary.light,
         tabBarInactiveTintColor: COLORS.muted,
         tabBarStyle: {
           backgroundColor: isDark ? COLORS.tabBar.dark : COLORS.tabBar.light,
