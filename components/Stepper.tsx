@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useIsDark } from '@/hooks/useIsDark';
 
 interface StepperProps {
   value: number;
@@ -28,6 +29,10 @@ export default function Stepper({
   const canDecrease = !disabled && value > min;
   const canIncrease = !disabled && value < max;
   const displayValue = formatValue ? formatValue(value) : String(value);
+  // BUG-2: используем theme-aware цвета, чтобы disabled-кнопки были видимы в light mode
+  const isDark = useIsDark();
+  const disabledBg = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(148,163,184,0.15)';
+  const disabledBorder = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(148,163,184,0.1)';
 
   return (
     <View className="flex-row items-center justify-between py-3">
@@ -40,9 +45,9 @@ export default function Stepper({
           disabled={!canDecrease}
           className="h-9 w-9 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: canDecrease ? `${accentColor}25` : 'rgba(255,255,255,0.1)',
+            backgroundColor: canDecrease ? `${accentColor}25` : disabledBg,
             borderWidth: 1,
-            borderColor: canDecrease ? `${accentColor}4D` : 'rgba(255,255,255,0.05)',
+            borderColor: canDecrease ? `${accentColor}4D` : disabledBorder,
             borderRadius: 10,
           }}
         >
@@ -65,9 +70,9 @@ export default function Stepper({
           disabled={!canIncrease}
           className="h-9 w-9 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: canIncrease ? `${accentColor}25` : 'rgba(255,255,255,0.1)',
+            backgroundColor: canIncrease ? `${accentColor}25` : disabledBg,
             borderWidth: 1,
-            borderColor: canIncrease ? `${accentColor}4D` : 'rgba(255,255,255,0.05)',
+            borderColor: canIncrease ? `${accentColor}4D` : disabledBorder,
             borderRadius: 10,
           }}
         >

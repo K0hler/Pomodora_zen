@@ -4,6 +4,7 @@ import Animated, {
   useSharedValue,
   withTiming,
   withDelay,
+  withSequence,
   runOnJS,
   useAnimatedStyle,
   Easing,
@@ -28,24 +29,25 @@ export default function SessionCompleteOverlay({
 
   useEffect(() => {
     if (visible) {
-      // Fade in
-      opacity.value = withTiming(1, {
-        duration: FADE_IN_MS,
-        easing: Easing.out(Easing.ease),
-      });
+      // BUG-5: используем withSequence, чтобы fade-in не отменялся сразу вторым withDelay.
+      // В Reanimated 3 второе присвоение opacity.value отменяет предыдущую анимацию.
+      opacity.value = withSequence(
+        withTiming(1, {
+          duration: FADE_IN_MS,
+          easing: Easing.out(Easing.ease),
+        }),
+        withDelay(
+          HOLD_MS,
+          withTiming(0, { duration: FADE_OUT_MS, easing: Easing.in(Easing.ease) }, (finished) => {
+            if (finished) {
+              runOnJS(onFinish)();
+            }
+          }),
+        ),
+      );
 
       // Play Lottie
       lottieRef.current?.play();
-
-      // After hold period, fade out then call onFinish
-      opacity.value = withDelay(
-        HOLD_MS,
-        withTiming(0, { duration: FADE_OUT_MS, easing: Easing.in(Easing.ease) }, (finished) => {
-          if (finished) {
-            runOnJS(onFinish)();
-          }
-        }),
-      );
     } else {
       opacity.value = 0;
     }
