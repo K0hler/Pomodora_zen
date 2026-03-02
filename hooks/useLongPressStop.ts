@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Gesture, GestureType } from "react-native-gesture-handler";
 import {
   SharedValue,
@@ -61,6 +61,16 @@ export function useLongPressStop({
     pressScale.value = withTiming(1, { duration });
     pressColorProgress.value = withTiming(0, { duration });
   }, [pressScale, pressColorProgress]);
+
+  // Cleanup haptic interval on unmount
+  useEffect(() => {
+    return () => {
+      if (hapticIntervalRef.current !== null) {
+        clearInterval(hapticIntervalRef.current);
+        hapticIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   const longPressGesture = Gesture.LongPress()
     .minDuration(LONG_PRESS_DURATION)

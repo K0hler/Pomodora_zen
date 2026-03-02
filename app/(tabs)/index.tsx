@@ -273,6 +273,8 @@ export default function TimerScreen() {
                 autoPlay
                 loop={false}
                 style={styles.modeTransitionLottie}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
               />
             )}
 
@@ -361,21 +363,20 @@ export default function TimerScreen() {
         <Animated.View
           style={widgetAnimatedStyle}
           className="w-full gap-3"
-          pointerEvents={isActive ? 'none' : 'auto'}
+          pointerEvents={isIdle ? 'auto' : 'none'}
         >
           <DurationWidget
             title="Focus Duration"
             valueMinutes={focusMinutes}
             min={DURATION_BOUNDS.focus.min}
             max={DURATION_BOUNDS.focus.max}
-            step={DURATION_BOUNDS.focus.step}
             onIncrement={() =>
               setCustomDuration('focus', focusMinutes + DURATION_BOUNDS.focus.step)
             }
             onDecrement={() =>
               setCustomDuration('focus', focusMinutes - DURATION_BOUNDS.focus.step)
             }
-            disabled={isActive}
+            disabled={!isIdle}
             accentColor={getModeColor('focus')}
           />
 
@@ -385,14 +386,13 @@ export default function TimerScreen() {
             valueMinutes={restMinutes}
             min={restBounds.min}
             max={restBounds.max}
-            step={restBounds.step}
             onIncrement={() =>
               setCustomDuration(restType, restMinutes + restBounds.step)
             }
             onDecrement={() =>
               setCustomDuration(restType, restMinutes - restBounds.step)
             }
-            disabled={isActive}
+            disabled={!isIdle}
             accentColor={getModeColor(isLongBreakNext ? 'longBreak' : 'shortBreak')}
           />
         </Animated.View>

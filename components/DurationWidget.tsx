@@ -11,7 +11,6 @@ interface DurationWidgetProps {
   valueMinutes: number;
   min: number;
   max: number;
-  step: number;
   onIncrement: () => void;
   onDecrement: () => void;
   disabled?: boolean;
@@ -24,7 +23,6 @@ export default function DurationWidget({
   valueMinutes,
   min,
   max,
-  step,
   onIncrement,
   onDecrement,
   disabled = false,
@@ -41,7 +39,7 @@ export default function DurationWidget({
   const paddedValue = String(valueMinutes).padStart(2, '0');
 
   return (
-    <GlassCard style={{ marginBottom: 12 }}>
+    <GlassCard>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 }}>
         {/* Left side: title, subtitle, value */}
         <View style={{ flex: 1 }}>
