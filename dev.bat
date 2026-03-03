@@ -19,6 +19,7 @@ echo   6) test         - Run all tests
 echo   7) test:watch   - Tests in watch mode
 echo   8) lint         - Run linter
 echo   9) install      - Install dependencies
+echo   S) storybook    - Storybook UI
 echo   0) exit
 echo.
 set /p choice="Choose [0-9]: "
@@ -32,6 +33,7 @@ if "%choice%"=="6" goto test
 if "%choice%"=="7" goto testwatch
 if "%choice%"=="8" goto lint
 if "%choice%"=="9" goto install
+if /i "%choice%"=="s" goto storybook
 if "%choice%"=="0" exit /b 0
 echo Unknown choice: %choice%
 goto menu
@@ -46,8 +48,9 @@ if "%~1"=="test"        goto test
 if "%~1"=="test:watch"  goto testwatch
 if "%~1"=="lint"        goto lint
 if "%~1"=="install"     goto install
+if "%~1"=="storybook"   goto storybook
 echo Unknown command: %~1
-echo Usage: dev.bat [start^|start:clear^|android^|ios^|web^|test^|test:watch^|lint^|install]
+echo Usage: dev.bat [start^|start:clear^|android^|ios^|web^|test^|test:watch^|lint^|install^|storybook]
 exit /b 1
 
 :start
@@ -76,6 +79,11 @@ npx expo lint
 goto done
 :install
 npm install
+goto done
+:storybook
+set EXPO_PUBLIC_STORYBOOK_ENABLED=true
+npx expo start
+set EXPO_PUBLIC_STORYBOOK_ENABLED=
 goto done
 
 :done

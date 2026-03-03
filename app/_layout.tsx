@@ -11,7 +11,16 @@ import { useTimer } from '@/hooks/useTimer';
 import { requestPermissions } from '@/hooks/useNotifications';
 import GradientBackground from '@/components/GradientBackground';
 
+const STORYBOOK_ENABLED = process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true';
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const StorybookUI = STORYBOOK_ENABLED ? require('../.rnstorybook').default : null;
+
 export default function RootLayout() {
+  if (STORYBOOK_ENABLED && StorybookUI) {
+    return <StorybookUI />;
+  }
+
   const _hasHydrated = useAppStore((s) => s._hasHydrated);
   const theme = useAppStore((s) => s.theme);
   const resetDailyIfNeeded = useAppStore((s) => s.resetDailyIfNeeded);

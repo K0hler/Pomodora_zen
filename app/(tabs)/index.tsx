@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { View, Text, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -127,21 +127,23 @@ export default function TimerScreen() {
 
   // --- Tap gesture ---
   // Read store directly to avoid ref-freezing in worklets (Reanimated freezes captured refs)
+  const handleTap = useCallback(() => {
+    const s = useAppStore.getState();
+    if (s.timerState === 'idle' || s.timerState === 'transitioning') {
+      s.startTimer();
+    } else if (s.timerState === 'running') {
+      s.pauseTimer();
+    } else if (s.timerState === 'paused') {
+      s.resumeTimer();
+    }
+  }, []);
+
   const tapGesture = useMemo(
     () => Gesture.Tap().onEnd(() => {
       'worklet';
-      runOnJS(() => {
-        const s = useAppStore.getState();
-        if (s.timerState === 'idle' || s.timerState === 'transitioning') {
-          s.startTimer();
-        } else if (s.timerState === 'running') {
-          s.pauseTimer();
-        } else if (s.timerState === 'paused') {
-          s.resumeTimer();
-        }
-      })();
+      runOnJS(handleTap)();
     }),
-    [],
+    [handleTap],
   );
 
   const composedGesture = useMemo(

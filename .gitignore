@@ -46,3 +46,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+*storybook.log
+storybook-static
+.rnstorybook
