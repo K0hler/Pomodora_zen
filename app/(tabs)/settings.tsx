@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable, Switch, useColorScheme } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '@/stores/useAppStore';
 import { getModeColor } from '@/constants/colors';
-import { useIsDark } from '@/hooks/useIsDark';
 import { playSound } from '@/constants/sounds';
 import { msToMinutes } from '@/utils/time';
 import {
@@ -16,38 +15,16 @@ import {
   ThemeOption,
   THEME_LABELS,
 } from '@/types';
+import { Text } from '@/components/ui/text';
+import { Separator } from '@/components/ui/separator';
+import { OptionPills } from '@/components/ui/toggle-group';
+import { ToggleRow } from '@/components/ui/toggle-row';
 import Stepper from '@/components/Stepper';
 import SettingsSection from '@/components/SettingsSection';
 
 const PRESETS: Preset[] = ['classic', 'shortSprint', 'deepWork', 'custom'];
 const SOUNDS: SoundOption[] = ['bell', 'gong', 'birds', 'none'];
 const THEMES: ThemeOption[] = ['system', 'light', 'dark'];
-
-function ToggleRow({
-  label,
-  value,
-  onToggle,
-  accentColor,
-  isDark = false,
-}: {
-  label: string;
-  value: boolean;
-  onToggle: () => void;
-  accentColor: string;
-  isDark?: boolean;
-}) {
-  return (
-    <View className="flex-row items-center justify-between py-3">
-      <Text className="text-base text-slate-700 dark:text-slate-300">{label}</Text>
-      <Switch
-        value={value}
-        onValueChange={onToggle}
-        trackColor={{ true: accentColor, false: isDark ? 'rgba(255,255,255,0.15)' : '#94a3b8' }}
-        accessibilityLabel={label}
-      />
-    </View>
-  );
-}
 
 export default function SettingsScreen() {
   const preset = useAppStore((s) => s.preset);
@@ -71,52 +48,29 @@ export default function SettingsScreen() {
   const setTheme = useAppStore((s) => s.setTheme);
   const setDailyGoal = useAppStore((s) => s.setDailyGoal);
 
-  const isDark = useIsDark();
   const insets = useSafeAreaInsets();
   const accentColor = getModeColor(mode);
   const isCustom = preset === 'custom';
 
   return (
     <SafeAreaView className="flex-1" edges={['top']}>
-      <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}>
-        <Text className="mb-6 text-2xl font-bold text-slate-800 dark:text-slate-100">
-          Settings
-        </Text>
+      <ScrollView
+        className="flex-1 px-5 pt-4"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}
+      >
+        <Text className="mb-6 text-2xl font-bold">Settings</Text>
 
         {/* Preset Selector */}
-        <View className="mb-6 flex-row flex-wrap gap-2">
-          {PRESETS.map((p) => {
-            const active = preset === p;
-            return (
-              <Pressable
-                key={p}
-                onPress={() => setPreset(p)}
-                accessibilityLabel={`Select ${PRESET_LABELS[p]} preset`}
-                accessibilityRole="button"
-                className="rounded-lg px-3 py-2"
-                style={{
-                  backgroundColor: active ? `${accentColor}33` : 'transparent',
-                  borderWidth: 1,
-                  borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
-                  ...(active && {
-                    shadowColor: accentColor,
-                    shadowOffset: { width: 0, height: 0 },
-                    shadowOpacity: 0.3,
-                    shadowRadius: 8,
-                    elevation: 4,
-                  }),
-                }}
-              >
-                <Text
-                  className="text-sm font-medium"
-                  style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
-                >
-                  {PRESET_LABELS[p]}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <OptionPills
+          options={PRESETS}
+          selected={preset}
+          onSelect={setPreset}
+          labels={PRESET_LABELS}
+          accentColor={accentColor}
+          accessibilityPrefix="Select preset"
+          className="mb-6"
+        />
 
         {/* Timer Durations */}
         <SettingsSection title="Timer Durations">
@@ -131,6 +85,7 @@ export default function SettingsScreen() {
             disabled={!isCustom}
             accentColor={accentColor}
           />
+          <Separator className="my-1" />
           <Stepper
             label="Short Break"
             value={msToMinutes(shortBreakDuration)}
@@ -142,6 +97,7 @@ export default function SettingsScreen() {
             disabled={!isCustom}
             accentColor={accentColor}
           />
+          <Separator className="my-1" />
           <Stepper
             label="Long Break"
             value={msToMinutes(longBreakDuration)}
@@ -158,49 +114,23 @@ export default function SettingsScreen() {
         {/* Sound & Haptics */}
         <SettingsSection title="Sound & Haptics">
           <View className="py-2">
-            <Text className="mb-2 text-base text-slate-700 dark:text-slate-300">
-              Completion Sound
-            </Text>
-            <View className="flex-row gap-2">
-              {SOUNDS.map((s) => {
-                const active = soundOption === s;
-                return (
-                  <Pressable
-                    key={s}
-                    onPress={() => {
-                      setSoundOption(s);
-                      playSound(s);
-                    }}
-                    accessibilityLabel={`Select ${SOUND_LABELS[s]} sound`}
-                    accessibilityRole="button"
-                    className="rounded-lg px-3 py-1.5"
-                    style={{
-                      backgroundColor: active ? `${accentColor}33` : 'transparent',
-                      borderWidth: 1,
-                      borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
-                      ...(active && {
-                        shadowColor: accentColor,
-                        shadowOffset: { width: 0, height: 0 },
-                        shadowOpacity: 0.3,
-                        shadowRadius: 8,
-                        elevation: 4,
-                      }),
-                    }}
-                  >
-                    <Text
-                      className="text-sm"
-                      style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
-                    >
-                      {SOUND_LABELS[s]}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Text className="mb-2 text-base text-muted-foreground">Completion Sound</Text>
+            <OptionPills
+              options={SOUNDS}
+              selected={soundOption}
+              onSelect={setSoundOption}
+              labels={SOUND_LABELS}
+              accentColor={accentColor}
+              accessibilityPrefix="Select sound"
+              onExtra={(s) => playSound(s)}
+            />
           </View>
-          <ToggleRow label="Sound" value={soundEnabled} onToggle={toggleSound} accentColor={accentColor} isDark={isDark} />
-          <ToggleRow label="Vibration" value={vibrationEnabled} onToggle={toggleVibration} accentColor={accentColor} isDark={isDark} />
-          <ToggleRow label="Notifications" value={notificationsEnabled} onToggle={toggleNotifications} accentColor={accentColor} isDark={isDark} />
+          <Separator className="my-1" />
+          <ToggleRow label="Sound" value={soundEnabled} onToggle={toggleSound} />
+          <Separator className="my-1" />
+          <ToggleRow label="Vibration" value={vibrationEnabled} onToggle={toggleVibration} />
+          <Separator className="my-1" />
+          <ToggleRow label="Notifications" value={notificationsEnabled} onToggle={toggleNotifications} />
         </SettingsSection>
 
         {/* Goals */}
@@ -219,41 +149,17 @@ export default function SettingsScreen() {
 
         {/* Appearance */}
         <SettingsSection title="Appearance">
-          <View className="flex-row gap-2 py-3">
-            {THEMES.map((t) => {
-              const active = themeValue === t;
-              return (
-                <Pressable
-                  key={t}
-                  onPress={() => setTheme(t)}
-                  accessibilityLabel={`Select ${THEME_LABELS[t]} theme`}
-                  accessibilityRole="button"
-                  className="flex-1 items-center rounded-lg py-2"
-                  style={{
-                    backgroundColor: active ? `${accentColor}33` : 'transparent',
-                    borderWidth: 1,
-                    borderColor: active ? accentColor : isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
-                    ...(active && {
-                      shadowColor: accentColor,
-                      shadowOffset: { width: 0, height: 0 },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 8,
-                      elevation: 4,
-                    }),
-                  }}
-                >
-                  <Text
-                    className="text-sm font-medium"
-                    style={{ color: active ? accentColor : (isDark ? 'rgba(255,255,255,0.5)' : '#475569') }}
-                  >
-                    {THEME_LABELS[t]}
-                  </Text>
-                </Pressable>
-              );
-            })}
+          <View className="py-3">
+            <OptionPills
+              options={THEMES}
+              selected={themeValue}
+              onSelect={setTheme}
+              labels={THEME_LABELS}
+              accentColor={accentColor}
+              accessibilityPrefix="Select theme"
+            />
           </View>
         </SettingsSection>
-
       </ScrollView>
     </SafeAreaView>
   );
