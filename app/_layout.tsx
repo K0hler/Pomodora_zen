@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useTimer } from '@/hooks/useTimer';
 import { requestPermissions } from '@/hooks/useNotifications';
 import GradientBackground from '@/components/GradientBackground';
+import { PortalHost } from '@rn-primitives/portal';
 
 const STORYBOOK_ENABLED = process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true';
 
@@ -87,6 +88,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
         </Stack>
         <StatusBar style="auto" />
+        <PortalHost />
       </GradientBackground>
     </GestureHandlerRootView>
   );
