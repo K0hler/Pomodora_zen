@@ -21,7 +21,7 @@ import { MODE_LABELS, DURATION_BOUNDS } from '@/types';
 import AnimatedCircle from '@/components/AnimatedCircle';
 import CycleDots from '@/components/CycleDots';
 import DurationWidget from '@/components/DurationWidget';
-import LottiePlayPause from '@/components/LottiePlayPause';
+import PlaybackIcon from '@/components/PlaybackIcon';
 import SessionCompleteOverlay from '@/components/SessionCompleteOverlay';
 import { useLongPressStop } from '@/hooks/useLongPressStop';
 
@@ -313,10 +313,10 @@ export default function TimerScreen() {
                     style={
                       isDark
                         ? {
-                            textShadowColor: 'rgba(34,211,238,0.6)',
-                            textShadowOffset: { width: 0, height: 0 },
-                            textShadowRadius: 10,
-                          }
+                          textShadowColor: 'rgba(34,211,238,0.6)',
+                          textShadowOffset: { width: 0, height: 0 },
+                          textShadowRadius: 10,
+                        }
                         : undefined
                     }
                     accessibilityRole="text"
@@ -328,17 +328,13 @@ export default function TimerScreen() {
                     {formatTime(remaining)}
                   </Text>
 
-                  {/* Play/Pause Lottie icon */}
+                  {/* Play/Pause SVG icon */}
                   <View className="mt-3">
-                    <LottiePlayPause
+                    <PlaybackIcon
                       isPlaying={isRunning}
                       size={40}
-                      colorFilters={[
-                        {
-                          keypath: '**',
-                          color: isDark ? '#e2e8f0' : '#475569',
-                        },
-                      ]}
+                      color={isDark ? '#e2e8f0' : '#475569'}
+                      isPulsing={isIdle || isPaused}
                     />
                   </View>
 

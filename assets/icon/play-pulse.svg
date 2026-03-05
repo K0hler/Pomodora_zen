@@ -1,0 +1,18 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .pulse-path {
+      transform-origin: center;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); stroke-opacity: 0.6; }
+      50% { transform: scale(1.15); stroke-opacity: 1; }
+      100% { transform: scale(1); stroke-opacity: 0.6; }
+    }
+  </style>
+  <path class="pulse-path" d="M5 3L19 12L5 21V3Z" 
+        stroke="white" 
+        stroke-width="2" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+</svg>
