@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="amethyst-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <filter id="crystalBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  
+  <rect width="1080" height="1920" fill="url(#amethyst-bg)"/>
+
+  <!-- Background Glows -->
+  <circle cx="200" cy="300" r="400" fill="#a21caf" opacity="0.3" filter="url(#crystalBlur)"/>
+  <circle cx="900" cy="1500" r="500" fill="#4c1d95" opacity="0.4" filter="url(#crystalBlur)"/>
+  <circle cx="700" cy="600" r="300" fill="#db2777" opacity="0.2" filter="url(#crystalBlur)"/>
+  <circle cx="300" cy="1400" r="400" fill="#312e81" opacity="0.5" filter="url(#crystalBlur)"/>
+
+  <!-- Floating Crystal Geometries (Abstract) -->
+  <g stroke="#e879f9" stroke-width="2" fill="none" opacity="0.5">
+    <!-- Crystal 1 -->
+    <polygon points="540,800 640,900 540,1100 440,900"/>
+    <line x1="540" y1="800" x2="540" y2="1100"/>
+    <line x1="440" y1="900" x2="640" y2="900"/>
+    
+    <!-- Crystal 2 -->
+    <polygon points="200,400 300,500 200,700 100,500"/>
+    <line x1="200" y1="400" x2="200" y2="700"/>
+    <line x1="100" y1="500" x2="300" y2="500"/>
+    
+    <!-- Crystal 3 -->
+    <polygon points="850,1200 920,1300 850,1450 780,1300"/>
+    <line x1="850" y1="1200" x2="850" y2="1450"/>
+    <line x1="780" y1="1300" x2="920" y2="1300"/>
+    
+    <!-- Crystal 4 -->
+    <polygon points="800,200 860,260 800,360 740,260"/>
+    <line x1="800" y1="200" x2="800" y2="360"/>
+    <line x1="740" y1="260" x2="860" y2="260"/>
+    
+    <!-- Crystal 5 -->
+    <polygon points="150,1600 220,1680 150,1850 80,1680"/>
+    <line x1="150" y1="1600" x2="150" y2="1850"/>
+    <line x1="80" y1="1680" x2="220" y2="1680"/>
+  </g>
+
+  <!-- Distant Out of focus Crystals -->
+  <g stroke="#c026d3" stroke-width="4" fill="none" opacity="0.2" filter="url(#crystalBlur)">
+    <!-- Crystal Blur 1 -->
+    <polygon points="740,700 840,800 740,1000 640,800"/>
+    <!-- Crystal Blur 2 -->
+    <polygon points="300,900 400,1000 300,1200 200,1000"/>
+  </g>
+
+  <!-- Glowing particles/dust -->
+  <g fill="#fdf4ff" opacity="0.8">
+    <circle cx="400" cy="700" r="3" filter="url(#crystalBlur)"/>
+    <circle cx="450" cy="750" r="1.5"/>
+    <circle cx="600" cy="1000" r="4" filter="url(#crystalBlur)"/>
+    <circle cx="650" cy="1050" r="2"/>
+    <circle cx="300" cy="1200" r="2.5"/>
+    <circle cx="350" cy="1150" r="1.5"/>
+    <circle cx="800" cy="500" r="2"/>
+    <circle cx="750" cy="450" r="1"/>
+    <circle cx="500" cy="1500" r="3" filter="url(#crystalBlur)"/>
+    <circle cx="550" cy="1450" r="2"/>
+    <circle cx="850" cy="950" r="1.5"/>
+  </g>
+</svg>

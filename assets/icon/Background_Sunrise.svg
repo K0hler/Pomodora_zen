@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sunrise-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="40%" stop-color="#fbcfe8"/>
+      <stop offset="80%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+  </defs>
+  
+  <rect width="1080" height="1920" fill="url(#sunrise-sky)"/>
+  
+  <!-- Sun -->
+  <circle cx="540" cy="1200" r="300" fill="#fef08a" filter="url(#softGlow)" opacity="0.8"/>
+  <circle cx="540" cy="1200" r="150" fill="#fffbeb"/>
+
+  <!-- Birds -->
+  <g fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
+    <!-- Big Birds -->
+    <path d="M700,800 Q725,780 750,800 Q775,780 800,800"/>
+    <path d="M850,750 Q865,740 880,750 Q895,740 910,750"/>
+    <path d="M650,850 Q665,835 680,850 Q695,835 710,850"/>
+    <!-- Distant Birds -->
+    <path d="M250,900 Q265,890 280,900 Q295,890 310,900" stroke-width="3"/>
+    <path d="M350,920 Q360,910 370,920 Q380,910 390,920" stroke-width="2"/>
+  </g>
+
+  <!-- Abstract Clouds -->
+  <g fill="#ffffff" filter="url(#softGlow)" opacity="0.6">
+    <path d="M-100,500 Q100,400 300,500 Q450,450 550,600 Q200,700 -100,600 Z"/>
+    <path d="M600,300 Q800,200 1000,350 Q1150,300 1250,500 Q900,600 600,450 Z"/>
+    <path d="M400,900 Q600,800 800,950 Q950,900 1050,1050 Q700,1150 400,1050 Z"/>
+    <path d="M-50,1100 Q100,1000 250,1100 Q350,1050 400,1150 Q150,1250 -50,1200 Z"/>
+    <path d="M900,700 Q1050,600 1200,750 Q1300,700 1400,850 Q1050,950 900,850 Z"/>
+  </g>
+
+  <!-- Glowing rays extending upwards from the sun -->
+  <g stroke="#ffffff" fill="none" opacity="0.2" filter="url(#softGlow)" stroke-width="40" stroke-linecap="round">
+    <line x1="540" y1="1200" x2="350" y2="200" />
+    <line x1="540" y1="1200" x2="540" y2="100" />
+    <line x1="540" y1="1200" x2="730" y2="200" />
+    <line x1="540" y1="1200" x2="950" y2="400" />
+    <line x1="540" y1="1200" x2="130" y2="400" />
+  </g>
+
+  <!-- Foreground Mountains/Hills -->
+  <path d="M-100,1920 L-100,1650 Q200,1400 500,1550 T1200,1450 L1200,1920 Z" fill="#f472b6" opacity="0.5"/>
+  <path d="M0,1920 L0,1700 Q300,1500 600,1650 T1080,1600 L1080,1920 Z" fill="#f9a8d4" opacity="0.7"/>
+  <path d="M-50,1920 L-50,1800 Q400,1650 700,1800 T1150,1700 L1150,1920 Z" fill="#fb7185" opacity="0.6"/>
+</svg>

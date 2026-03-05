@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="aurora-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="60%" stop-color="#0a0a2a"/>
+      <stop offset="100%" stop-color="#022020"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+  </defs>
+  <!-- Base background -->
+  <rect width="1080" height="1920" fill="url(#aurora-bg)"/>
+  
+  <!-- Stars -->
+  <g fill="#ffffff" opacity="0.6">
+    <circle cx="150" cy="200" r="2"/>
+    <circle cx="850" cy="150" r="3"/>
+    <circle cx="450" cy="400" r="1.5"/>
+    <circle cx="700" cy="600" r="2"/>
+    <circle cx="200" cy="800" r="1"/>
+    <circle cx="950" cy="900" r="2.5"/>
+    <circle cx="100" cy="500" r="1.5"/>
+    <circle cx="1000" cy="400" r="2"/>
+    <circle cx="600" cy="200" r="1"/>
+    <circle cx="300" cy="100" r="2"/>
+    <circle cx="800" cy="800" r="1.5"/>
+  </g>
+  
+  <!-- Aurora Ribbons -->
+  <path d="M-200,800 Q300,400 600,600 T1280,300 L1280,1100 Q800,900 400,1000 T-200,1400 Z" fill="#10b981" opacity="0.15" filter="url(#blur)"/>
+  <path d="M-100,500 Q400,700 800,400 T1300,600 L1300,1000 Q700,1200 300,900 T-100,1200 Z" fill="#8b5cf6" opacity="0.15" filter="url(#blur)"/>
+  <path d="M0,1000 Q500,800 900,1100 T1200,900 L1200,1500 Q800,1300 400,1400 T0,1800 Z" fill="#0ea5e9" opacity="0.1" filter="url(#blur)"/>
+
+  <!-- Glowing Orbs (Bokeh) -->
+  <circle cx="200" cy="500" r="150" fill="#10b981" opacity="0.2" filter="url(#blur)"/>
+  <circle cx="800" cy="800" r="200" fill="#8b5cf6" opacity="0.15" filter="url(#blur)"/>
+  <circle cx="500" cy="1400" r="250" fill="#0ea5e9" opacity="0.2" filter="url(#blur)"/>
+
+  <!-- Mountain Silhouette Base -->
+  <path d="M0,1920 L0,1600 L250,1400 L550,1550 L850,1300 L1080,1450 L1080,1920 Z" fill="#020617"/>
+  <path d="M0,1920 L0,1700 L350,1500 L700,1650 L1080,1500 L1080,1920 Z" fill="#050a1f" opacity="0.8"/>
+</svg>

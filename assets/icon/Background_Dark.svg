@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Базовый фон -->
+    <linearGradient id="bg-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <!-- Свечения -->
+    <radialGradient id="glow-dark-1" cx="20%" cy="10%" r="60%">
+      <stop offset="0%" stop-color="#1E1B4B" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-dark-2" cx="80%" cy="90%" r="70%">
+      <stop offset="0%" stop-color="#064E3B" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-dark-3" cx="80%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#3B0764" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#3B0764" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  
+  <rect width="1080" height="1920" fill="url(#bg-dark)" />
+  <circle cx="216" cy="192" r="900" fill="url(#glow-dark-1)" />
+  <circle cx="864" cy="1728" r="1000" fill="url(#glow-dark-2)" />
+  <circle cx="864" cy="576" r="800" fill="url(#glow-dark-3)" />
+</svg>
