@@ -14,7 +14,7 @@ import {
   DAILY_GOAL_BOUNDS,
   TimerMode,
 } from '@/types';
-import { getISODate, getYesterdayISO, isWithinLast7Days, minutesToMs } from '@/utils/time';
+import { getISODate, getYesterdayISO, isWithinLastNDays, minutesToMs } from '@/utils/time';
 
 function calculateStreak(
   get: () => AppStore,
@@ -245,29 +245,31 @@ export const useAppStore = create<AppStore>()(
       // === Stats Slice ===
       ...DEFAULT_STATS,
 
-      incrementSession: () => {
+      incrementSession: (durationMs: number) => {
         const s = get();
         get().resetDailyIfNeeded();
         const state = get();
         const today = getISODate();
         const prevLastSessionDate = state.lastSessionDate;
         const newTodaySessions = state.todaySessions + 1;
+        const focusMins = Math.round(durationMs / 60000);
 
-        // Update weeklyStats (clone entry to avoid mutating original)
-        const weeklyStats = state.weeklyStats.map((e) =>
-          e.date === today ? { ...e, sessions: e.sessions + 1 } : e
+        const dailyHistory = state.dailyHistory.map((e) =>
+          e.date === today
+            ? { ...e, sessions: e.sessions + 1, focusMinutes: e.focusMinutes + focusMins }
+            : e
         );
-        if (!weeklyStats.some((e) => e.date === today)) {
-          weeklyStats.push({ date: today, sessions: 1 });
+        if (!dailyHistory.some((e) => e.date === today)) {
+          dailyHistory.push({ date: today, sessions: 1, focusMinutes: focusMins });
         }
 
         set({
           todaySessions: newTodaySessions,
-          weeklyStats,
+          dailyHistory,
           lastSessionDate: today,
+          totalFocusMinutes: state.totalFocusMinutes + focusMins,
         });
 
-        // Calculate streak using previous lastSessionDate
         calculateStreak(get, set, prevLastSessionDate);
       },
 
@@ -275,17 +277,16 @@ export const useAppStore = create<AppStore>()(
         const s = get();
         const today = getISODate();
         if (s.todayDate !== today) {
-          // Check streak continuity on day change
           const yesterday = getYesterdayISO();
           let streakDays = s.streakDays;
           if (s.lastSessionDate !== yesterday && s.lastSessionDate !== today) {
-            streakDays = 0; // Missed a day
+            streakDays = 0;
           }
 
           set({
             todayDate: today,
             todaySessions: 0,
-            weeklyStats: s.weeklyStats.filter((e) => isWithinLast7Days(e.date)),
+            dailyHistory: s.dailyHistory.filter((e) => isWithinLastNDays(e.date, 90)),
             streakDays,
           });
         }
@@ -295,6 +296,22 @@ export const useAppStore = create<AppStore>()(
     {
       name: 'pomodora-zen-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      version: 1,
+      migrate: (persistedState: any, version: number) => {
+        if (version === 0 || !version) {
+          if (persistedState.weeklyStats && !persistedState.dailyHistory) {
+            persistedState.dailyHistory = persistedState.weeklyStats.map((e: any) => ({
+              ...e,
+              focusMinutes: e.focusMinutes ?? 0,
+            }));
+            delete persistedState.weeklyStats;
+          }
+          if (persistedState.totalFocusMinutes === undefined) {
+            persistedState.totalFocusMinutes = 0;
+          }
+        }
+        return persistedState;
+      },
       onRehydrateStorage: () => {
         return (state, error) => {
           if (error) {
