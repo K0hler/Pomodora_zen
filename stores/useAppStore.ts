@@ -131,7 +131,7 @@ export const useAppStore = create<AppStore>()(
 
         // 2. Increment stats if not skipped and mode is focus
         if (!skipped && s.mode === 'focus') {
-          get().incrementSession();
+          get().incrementSession(getDurationForMode('focus', s));
           cycleCount = s.cycleCount + 1;
         }
 
