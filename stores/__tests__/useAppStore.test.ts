@@ -239,16 +239,16 @@ describe('Persist / Rehydrate', () => {
 });
 
 describe('Stats', () => {
-  test('incrementSession updates todaySessions, weeklyStats, lastSessionDate', () => {
+  test('incrementSession updates todaySessions, dailyHistory, lastSessionDate', () => {
     const today = new Date().toISOString().slice(0, 10);
     useAppStore.setState({ todayDate: today, todaySessions: 0 });
 
-    useAppStore.getState().incrementSession();
+    useAppStore.getState().incrementSession(1500000);
 
     const state = useAppStore.getState();
     expect(state.todaySessions).toBe(1);
     expect(state.lastSessionDate).toBe(today);
-    expect(state.weeklyStats.some((e) => e.date === today && e.sessions >= 1)).toBe(true);
+    expect(state.dailyHistory.some((e) => e.date === today && e.sessions >= 1)).toBe(true);
   });
 
   test('streak: consecutive days increment', () => {
@@ -265,7 +265,7 @@ describe('Stats', () => {
       lastSessionDate: yesterdayISO,
     });
 
-    useAppStore.getState().incrementSession();
+    useAppStore.getState().incrementSession(1500000);
     expect(useAppStore.getState().streakDays).toBe(4);
   });
 
@@ -281,11 +281,11 @@ describe('Stats', () => {
       lastSessionDate: threeDaysAgo.toISOString().slice(0, 10),
     });
 
-    useAppStore.getState().incrementSession();
+    useAppStore.getState().incrementSession(1500000);
     expect(useAppStore.getState().streakDays).toBe(1);
   });
 
-  test('streak tracked beyond 7-day weeklyStats window', () => {
+  test('streak tracked beyond 7-day dailyHistory window', () => {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
@@ -295,11 +295,25 @@ describe('Stats', () => {
       todaySessions: 0,
       streakDays: 30,
       lastSessionDate: yesterday.toISOString().slice(0, 10),
-      weeklyStats: [], // weekly window cleared, but streak should persist
+      dailyHistory: [], // daily history cleared, but streak should persist
     });
 
-    useAppStore.getState().incrementSession();
+    useAppStore.getState().incrementSession(1500000);
     expect(useAppStore.getState().streakDays).toBe(31);
+  });
+
+  test('incrementSession tracks focusMinutes in dailyHistory and totalFocusMinutes', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    useAppStore.setState({ todayDate: today, todaySessions: 0, totalFocusMinutes: 0, dailyHistory: [] });
+
+    useAppStore.getState().incrementSession(1500000); // 25 min
+    useAppStore.getState().incrementSession(3000000); // 50 min
+
+    const state = useAppStore.getState();
+    expect(state.totalFocusMinutes).toBe(75);
+    const todayEntry = state.dailyHistory.find((e) => e.date === today);
+    expect(todayEntry?.focusMinutes).toBe(75);
+    expect(todayEntry?.sessions).toBe(2);
   });
 });
 
@@ -408,26 +422,26 @@ describe('resetDailyIfNeeded', () => {
     expect(useAppStore.getState().streakDays).toBe(5);
   });
 
-  test('filters weeklyStats to last 7 days on day change', () => {
+  test('filters dailyHistory to last 90 days on day change', () => {
     const oldDate = new Date();
     oldDate.setDate(oldDate.getDate() - 1);
-    const tenDaysAgo = new Date();
-    tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
+    const ninetyOneDaysAgo = new Date();
+    ninetyOneDaysAgo.setDate(ninetyOneDaysAgo.getDate() - 91);
 
     useAppStore.setState({
       todayDate: oldDate.toISOString().slice(0, 10),
       lastSessionDate: oldDate.toISOString().slice(0, 10),
-      weeklyStats: [
-        { date: tenDaysAgo.toISOString().slice(0, 10), sessions: 3 },
-        { date: oldDate.toISOString().slice(0, 10), sessions: 2 },
+      dailyHistory: [
+        { date: ninetyOneDaysAgo.toISOString().slice(0, 10), sessions: 3, focusMinutes: 75 },
+        { date: oldDate.toISOString().slice(0, 10), sessions: 2, focusMinutes: 50 },
       ],
       streakDays: 1,
     });
 
     useAppStore.getState().resetDailyIfNeeded();
 
-    const stats = useAppStore.getState().weeklyStats;
-    // 10-day-old entry should be filtered out
+    const stats = useAppStore.getState().dailyHistory;
+    // 91-day-old entry should be filtered out
     expect(stats).toHaveLength(1);
     expect(stats[0].date).toBe(oldDate.toISOString().slice(0, 10));
   });
@@ -513,24 +527,24 @@ describe('Edge Cases (P3)', () => {
     expect(state.streakDays).toBe(5);
   });
 
-  test('weeklyStats immutability: incrementSession does not mutate original entries', () => {
+  test('dailyHistory immutability: incrementSession does not mutate original entries', () => {
     const today = new Date().toISOString().slice(0, 10);
-    const originalEntry = { date: today, sessions: 2 };
-    const weeklyStats = [originalEntry];
+    const originalEntry = { date: today, sessions: 2, focusMinutes: 50 };
+    const dailyHistory = [originalEntry];
 
     useAppStore.setState({
       todayDate: today,
       todaySessions: 2,
-      weeklyStats,
+      dailyHistory,
       lastSessionDate: today,
     });
 
-    useAppStore.getState().incrementSession();
+    useAppStore.getState().incrementSession(1500000);
 
     // Original entry object should NOT have been mutated
     expect(originalEntry.sessions).toBe(2);
     // Store entry should be updated
-    const updatedEntry = useAppStore.getState().weeklyStats.find((e) => e.date === today);
+    const updatedEntry = useAppStore.getState().dailyHistory.find((e) => e.date === today);
     expect(updatedEntry?.sessions).toBe(3);
   });
 });
