@@ -9,6 +9,7 @@ export type Preset = 'classic' | 'shortSprint' | 'deepWork' | 'custom';
 export type DayStats = {
   date: string; // ISO "YYYY-MM-DD"
   sessions: number;
+  focusMinutes: number;
 };
 
 // === Slice Interfaces ===
@@ -61,11 +62,12 @@ export interface SettingsSlice {
 export interface StatsSlice {
   todaySessions: number;
   todayDate: string;
-  weeklyStats: DayStats[];
+  dailyHistory: DayStats[];
   streakDays: number;
   lastSessionDate: string | null;
+  totalFocusMinutes: number;
 
-  incrementSession: () => void;
+  incrementSession: (durationMs: number) => void;
   resetDailyIfNeeded: () => void;
 }
 
@@ -130,13 +132,14 @@ export const DEFAULT_SETTINGS: Pick<SettingsSlice,
 };
 
 export const DEFAULT_STATS: Pick<StatsSlice,
-  'todaySessions' | 'todayDate' | 'weeklyStats' | 'streakDays' | 'lastSessionDate'
+  'todaySessions' | 'todayDate' | 'dailyHistory' | 'streakDays' | 'lastSessionDate' | 'totalFocusMinutes'
 > = {
   todaySessions: 0,
   todayDate: '',
-  weeklyStats: [],
+  dailyHistory: [],
   streakDays: 0,
   lastSessionDate: null,
+  totalFocusMinutes: 0,
 };
 
 // === Mode Display Labels ===
