@@ -50,10 +50,16 @@ export function useTimer(): void {
 
   // Keep awake when running
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+
     if (timerState === 'running') {
-      activateKeepAwakeAsync().catch(() => {});
+      activateKeepAwakeAsync().catch(() => { });
     } else {
-      deactivateKeepAwake();
+      try {
+        deactivateKeepAwake();
+      } catch (e) {
+        // Ignore errors
+      }
     }
   }, [timerState]);
 
