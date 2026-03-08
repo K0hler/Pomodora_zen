@@ -8,7 +8,7 @@ import {
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
-const LONG_PRESS_DURATION = 5000;
+const LONG_PRESS_DURATION = 3000;
 const SHRINK_SCALE = 0.85;
 const HAPTIC_INTERVAL_MS = 1000;
 
@@ -32,6 +32,8 @@ export function useLongPressStop({
   const pressColorProgress = useSharedValue(0);
   const isLongPressing = useSharedValue(false);
   const hapticIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopFiredRef = useRef(false);
 
   const startHapticPulse = useCallback(() => {
     // Fire immediately on press start
@@ -49,17 +51,42 @@ export function useLongPressStop({
   }, []);
 
   const handleStop = useCallback(() => {
+    if (stopFiredRef.current) return;
+    stopFiredRef.current = true;
     clearHapticPulse();
+    if (autoStopTimerRef.current !== null) {
+      clearTimeout(autoStopTimerRef.current);
+      autoStopTimerRef.current = null;
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     onStop();
   }, [onStop, clearHapticPulse]);
 
-  // Cleanup haptic interval on unmount
+  const startAutoStopTimer = useCallback(() => {
+    stopFiredRef.current = false;
+    autoStopTimerRef.current = setTimeout(() => {
+      handleStop();
+    }, LONG_PRESS_DURATION);
+  }, [handleStop]);
+
+  const clearAutoStopTimer = useCallback(() => {
+    if (autoStopTimerRef.current !== null) {
+      clearTimeout(autoStopTimerRef.current);
+      autoStopTimerRef.current = null;
+    }
+    stopFiredRef.current = false;
+  }, []);
+
+  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       if (hapticIntervalRef.current !== null) {
         clearInterval(hapticIntervalRef.current);
         hapticIntervalRef.current = null;
+      }
+      if (autoStopTimerRef.current !== null) {
+        clearTimeout(autoStopTimerRef.current);
+        autoStopTimerRef.current = null;
       }
     };
   }, []);
@@ -80,11 +107,11 @@ export function useLongPressStop({
             duration: LONG_PRESS_DURATION,
           });
           runOnJS(startHapticPulse)();
+          runOnJS(startAutoStopTimer)();
         })
         .onEnd(() => {
           "worklet";
           isLongPressing.value = false;
-          runOnJS(handleStop)();
           pressScale.value = withTiming(1, { duration: 300 });
           pressColorProgress.value = withTiming(0, { duration: 300 });
         })
@@ -92,6 +119,7 @@ export function useLongPressStop({
           "worklet";
           if (!success) {
             isLongPressing.value = false;
+            runOnJS(clearAutoStopTimer)();
             runOnJS(clearHapticPulse)();
             pressScale.value = withTiming(1, { duration: 200 });
             pressColorProgress.value = withTiming(0, { duration: 200 });
