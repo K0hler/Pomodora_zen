@@ -47,11 +47,15 @@ export function getLocalISODaysAgo(daysAgo: number): string {
   return toLocalISO(d);
 }
 
-export function isWithinLast7Days(dateStr: string): boolean {
+export function isWithinLastNDays(dateStr: string, n: number = 7): boolean {
   const date = new Date(dateStr + 'T00:00:00');
   const now = new Date();
-  const sevenDaysAgo = new Date(now);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  sevenDaysAgo.setHours(0, 0, 0, 0);
-  return date >= sevenDaysAgo;
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - n);
+  cutoff.setHours(0, 0, 0, 0);
+  return date >= cutoff;
+}
+
+export function isWithinLast7Days(dateStr: string): boolean {
+  return isWithinLastNDays(dateStr, 7);
 }
